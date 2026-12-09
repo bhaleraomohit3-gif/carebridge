@@ -1,7 +1,10 @@
 /**
- * CareBridge Main Application Controller
- * Connects Healthcare Services & Appointment Booking, Medical Assistance & Blood Requests,
- * and Community Support & Volunteer Assistance across Patient, Provider/Donor, and Volunteer views.
+ * CareBridge Main Application Controller (Team X-Men · WebVerse '26 Track 03)
+ * Connects:
+ * 1. Healthcare Services & Appointment Booking (plus Doctor Unavailability & Smart Rescheduling)
+ * 2. Medical Assistance & Blood Requests
+ * 3. Community Support & Volunteer Assistance
+ * 4. Wakanda Medical Response System Command Center
  */
 (function (global) {
   "use strict";
@@ -13,8 +16,7 @@
     activeTab: "overview", // "overview" | "services" | "medical" | "community"
     hubFilter: "all",
     volunteerSubtab: "all",
-    lastFocusedElement: null,
-    activeDonorPledgeName: "Kabir Verma (O- Donor)"
+    lastFocusedElement: null
   };
 
   // Blood compatibility helper: donorBlood -> can donate red cells to recipientBlood
@@ -41,7 +43,7 @@
   function formatTime(iso) {
     try {
       const d = new Date(iso);
-      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
     } catch (e) {
       return "";
     }
@@ -69,15 +71,15 @@
       if (toast.parentNode) {
         toast.parentNode.removeChild(toast);
       }
-    }, 5200);
+    }, 5500);
   }
 
   function statusBadgeClass(status) {
     const s = String(status || "").toLowerCase();
+    if (s.includes("disrupted") || s.includes("unavailable") || s.includes("critical")) return "badge-crimson";
     if (s.includes("confirm") && !s.includes("pending")) return "badge-mint";
     if (s.includes("completed") || s.includes("fulfilled")) return "badge-mint";
     if (s.includes("matched") || s.includes("accepted") || s.includes("in progress")) return "badge-blue";
-    if (s.includes("critical")) return "badge-crimson";
     if (s.includes("urgent") || s.includes("pending")) return "badge-amber";
     return "badge-teal";
   }
@@ -92,13 +94,10 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
-    // Guide user to the most relevant workspace when switching into Provider or Volunteer
     if (role === "volunteer" && uiState.activeTab !== "community") {
       setActiveTab("community");
     } else if (role === "provider" && uiState.activeTab === "community") {
-      setActiveTab("medical");
-    } else if (role === "provider" && uiState.activeTab === "overview") {
-      setActiveTab("medical");
+      setActiveTab("services");
     }
 
     renderAll();
@@ -127,13 +126,13 @@
     const copy = {
       patient: {
         label: "Patient / Citizen View",
-        text: "Explore doctors and clinics, book appointment slots, submit blood or medicine requests, and ask volunteers for practical help.",
-        ctaLabel: "Switch to Volunteer View",
-        ctaRole: "volunteer"
+        text: "Explore doctors and clinics, book or reschedule appointment slots, submit blood/medicine requests, and request volunteer support.",
+        ctaLabel: "Switch to Provider & Donor",
+        ctaRole: "provider"
       },
       provider: {
         label: "Provider & Donor View",
-        text: "Review incoming appointment bookings, match with blood or medicine assistance requests, and update fulfillment status.",
+        text: "Confirm bookings, mark unexpected doctor unavailability (triggers Wakanda response), pledge blood/medicine aid, and fulfill requests.",
         ctaLabel: "Back to Patient View",
         ctaRole: "patient"
       },
@@ -213,22 +212,202 @@
     }
   }
 
+  // ---------------- Wakanda Medical Response System ----------------
+
+  function renderWakandaCommandCenter(state) {
+    const availableServices = state.services.filter(function (s) {
+      return !s.unavailable && s.slots.length > 0;
+    });
+    const disruptedBookings = state.bookings.filter(function (b) {
+      return b.status === "Disrupted (Doctor Unavailable)";
+    });
+    const pendingMed = state.medicalRequests.filter(function (r) {
+      return r.status !== "Fulfilled";
+    });
+    const criticalOrUrgentMed = pendingMed.filter(function (r) {
+      return r.urgency === "Critical" || r.urgency === "Urgent";
+    });
+    const openVolTasks = state.volunteerTasks.filter(function (t) {
+      return t.status === "Open";
+    });
+    const busyVolunteers = new Set(
+      state.volunteerTasks
+        .filter(function (t) { return (t.status === "Accepted" || t.status === "In Progress") && t.volunteerName; })
+        .map(function (t) { return t.volunteerName; })
+    );
+    const totalRoster = DB.getVolunteerRoster().length;
+    const readyVolunteers = Math.max(0, totalRoster - busyVolunteers.size);
+
+    const panel = document.getElementById("wakanda-command-panel");
+    const banner = document.getElementById("wakanda-protocol-banner");
+    const statusPill = document.getElementById("wakanda-status-pill");
+    const notifyBtn = document.getElementById("notify-disrupted-btn");
+
+    if (disruptedBookings.length > 0) {
+      if (panel) panel.classList.add("is-critical");
+      if (banner) banner.hidden = false;
+      if (statusPill) {
+        statusPill.className = "status-pill status-critical";
+        statusPill.textContent = "STATUS: CRITICAL RESPONSE";
+      }
+      if (notifyBtn) notifyBtn.hidden = false;
+    } else if (criticalOrUrgentMed.length > 0) {
+      if (panel) panel.classList.remove("is-critical");
+      if (banner) banner.hidden = true;
+      if (statusPill) {
+        statusPill.className = "status-pill status-elevated";
+        statusPill.textContent = "STATUS: ELEVATED";
+      }
+      if (notifyBtn) notifyBtn.hidden = true;
+    } else {
+      if (panel) panel.classList.remove("is-critical");
+      if (banner) banner.hidden = true;
+      if (statusPill) {
+        statusPill.className = "status-pill status-stable";
+        statusPill.textContent = "STATUS: STABLE";
+      }
+      if (notifyBtn) notifyBtn.hidden = true;
+    }
+
+    const metricsEl = document.getElementById("wakanda-metrics");
+    if (metricsEl) {
+      const cmdCards = [
+        {
+          val: availableServices.length,
+          label: "Available Healthcare Professionals",
+          sub: state.services.filter(function (s) { return s.unavailable; }).length + " marked unavailable",
+          isAlert: false
+        },
+        {
+          val: disruptedBookings.length,
+          label: "Disrupted Appointments",
+          sub: disruptedBookings.length > 0 ? "Requires patient rescheduling" : "Zero active disruptions",
+          isAlert: disruptedBookings.length > 0
+        },
+        {
+          val: pendingMed.length,
+          label: "Pending Medical Assistance Requests",
+          sub: criticalOrUrgentMed.length + " critical / urgent active",
+          isAlert: false
+        },
+        {
+          val: readyVolunteers,
+          label: "Available Volunteers",
+          sub: openVolTasks.length + " open task(s) · " + totalRoster + " total roster",
+          isAlert: false
+        }
+      ];
+
+      metricsEl.innerHTML = cmdCards.map(function (c) {
+        return '<div class="cmd-metric' + (c.isAlert ? " is-alert" : "") + '">' +
+          '<span class="cmd-metric-value">' + escapeHtml(c.val) + "</span>" +
+          '<span class="cmd-metric-label">' + escapeHtml(c.label) + "</span>" +
+          '<span class="cmd-metric-sub">' + escapeHtml(c.sub) + "</span>" +
+        "</div>";
+      }).join("");
+    }
+
+    // Situations Requiring Administrative Attention
+    const alerts = [];
+    disruptedBookings.forEach(function (b) {
+      alerts.push({
+        critical: true,
+        badge: "Disrupted Booking · " + b.id,
+        title: b.patientName + " — " + b.serviceName + " (" + b.slot + ")",
+        detail: b.notified
+          ? "Patient alerted · Ready for smart replacement rescheduling."
+          : "Doctor unavailable · Click Reschedule Appointment or Notify Affected Patients.",
+        actionsHtml:
+          '<button type="button" class="btn btn-crimson btn-sm" data-reschedule-booking="' + escapeHtml(b.id) + '">Reschedule Appointment</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-jump-tab="services">View in Booking</button>'
+      });
+    });
+
+    criticalOrUrgentMed.forEach(function (r) {
+      alerts.push({
+        critical: r.urgency === "Critical",
+        badge: r.urgency + " " + r.category + " · " + r.id,
+        title: r.item + " — " + r.patientName,
+        detail: r.location + " · Status: " + r.status + (r.matchedProviderName ? " (" + r.matchedProviderName + ")" : ""),
+        actionsHtml: '<button type="button" class="btn btn-outline btn-sm" data-jump-tab="medical">Open Medical Aid</button>'
+      });
+    });
+
+    openVolTasks.filter(function (t) { return t.urgency === "Urgent"; }).forEach(function (t) {
+      alerts.push({
+        critical: false,
+        badge: "Urgent Volunteer Task · " + t.id,
+        title: t.supportType + " — " + t.requesterName,
+        detail: t.location + " · " + t.preferredTime + " · Awaiting volunteer acceptance.",
+        actionsHtml: '<button type="button" class="btn btn-outline btn-sm" data-jump-tab="community">Open Volunteer Board</button>'
+      });
+    });
+
+    const alertsCountEl = document.getElementById("wakanda-alerts-count");
+    if (alertsCountEl) alertsCountEl.textContent = String(alerts.length);
+
+    const alertsListEl = document.getElementById("wakanda-alerts-list");
+    if (alertsListEl) {
+      if (!alerts.length) {
+        alertsListEl.innerHTML = '<div class="empty-state">All systems nominal — no disrupted appointments or urgent escalations.</div>';
+      } else {
+        alertsListEl.innerHTML = alerts.map(function (al) {
+          return '<article class="alert-card' + (al.critical ? " is-critical" : "") + '">' +
+            '<div class="record-top">' +
+              '<span class="badge ' + (al.critical ? "badge-crimson" : "badge-amber") + '">' + escapeHtml(al.badge) + "</span>" +
+            "</div>" +
+            "<strong>" + escapeHtml(al.title) + "</strong>" +
+            '<p class="muted small">' + escapeHtml(al.detail) + "</p>" +
+            '<div class="record-actions">' + al.actionsHtml + "</div>" +
+          "</article>";
+        }).join("");
+      }
+    }
+
+    // Response Log
+    const log = state.responseLog || [];
+    const logCountEl = document.getElementById("wakanda-log-count");
+    if (logCountEl) logCountEl.textContent = String(log.length);
+
+    const logEl = document.getElementById("wakanda-response-log");
+    if (logEl) {
+      if (!log.length) {
+        logEl.innerHTML = '<div class="empty-state">No operational events logged yet. Unavailability alerts, patient notifications, and reschedules appear here.</div>';
+      } else {
+        logEl.innerHTML = log.map(function (entry) {
+          const cls = entry.level === "critical"
+            ? "log-critical"
+            : (entry.level === "warning" ? "log-warning" : (entry.level === "resolved" ? "log-resolved" : ""));
+          return '<div class="log-item ' + cls + '">' +
+            '<span class="log-time">' + escapeHtml(formatTime(entry.timestamp)) + "</span>" +
+            "<span>" + escapeHtml(entry.message) + "</span>" +
+          "</div>";
+        }).join("");
+      }
+    }
+  }
+
   // ---------------- Hub / Overview Rendering ----------------
 
   function renderHub(state) {
     const navSummary = document.getElementById("nav-summary");
     const openVolCount = state.volunteerTasks.filter(function (t) { return t.status === "Open"; }).length;
     const pendingMedCount = state.medicalRequests.filter(function (r) { return r.status !== "Fulfilled"; }).length;
+    const disruptedCount = state.bookings.filter(function (b) { return b.status === "Disrupted (Doctor Unavailable)"; }).length;
+
     if (navSummary) {
-      navSummary.textContent = state.bookings.length + " Bookings · " + pendingMedCount + " Active Med Aid · " + openVolCount + " Open Volunteer Tasks";
+      navSummary.textContent = state.bookings.length + " Bookings" +
+        (disruptedCount > 0 ? " (" + disruptedCount + " Disrupted)" : "") +
+        " · " + pendingMedCount + " Med Aid · " + openVolCount + " Open Tasks";
     }
 
     const metricsEl = document.getElementById("hub-metrics");
     if (metricsEl) {
       const activeVol = state.volunteerTasks.filter(function (t) { return t.status === "Accepted" || t.status === "In Progress"; }).length;
       const completedVol = state.volunteerTasks.filter(function (t) { return t.status === "Completed"; }).length;
+      const availCount = state.services.filter(function (s) { return !s.unavailable; }).length;
       metricsEl.innerHTML = [
-        { val: state.services.length, label: "Verified Doctors & Clinics" },
+        { val: availCount + "/" + state.services.length, label: "Available Doctors & Clinics" },
         { val: state.bookings.length, label: "Appointments Tracked" },
         { val: state.donors.length, label: "Registered Donors & Aid" },
         { val: activeVol + " / " + completedVol, label: "Active / Completed Support" }
@@ -243,13 +422,17 @@
     const items = [];
     if (uiState.hubFilter === "all" || uiState.hubFilter === "bookings") {
       state.bookings.forEach(function (b) {
+        const isDisrupted = b.status === "Disrupted (Doctor Unavailable)";
         items.push({
           kind: "Appointment",
           id: b.id,
           title: b.serviceName + " — " + b.patientName,
           meta: b.facility + " · " + b.location + " · " + b.slot,
           status: b.status,
-          next: b.status === "Completed" ? "Visit completed." : "Arrive 15 mins early or link transport/medical aid.",
+          isDisrupted: isDisrupted,
+          next: isDisrupted
+            ? "Doctor unavailable — reschedule to an available replacement provider."
+            : (b.status === "Completed" ? "Visit completed." : "Arrive 15 mins early or link transport/medical aid."),
           jumpTab: "services"
         });
       });
@@ -262,6 +445,7 @@
           title: r.item + " — " + r.patientName,
           meta: r.location + " · Urgency: " + r.urgency + (r.linkedBookingId ? " · Linked: " + r.linkedBookingId : ""),
           status: r.status,
+          isDisrupted: false,
           next: r.matchedProviderName ? "Matched with " + r.matchedProviderName : "Visible to registered donors & pharmacies.",
           jumpTab: "medical"
         });
@@ -275,6 +459,7 @@
           title: t.supportType + " — " + t.requesterName,
           meta: t.location + " · " + t.preferredTime + (t.volunteerName ? " · Volunteer: " + t.volunteerName : ""),
           status: t.status,
+          isDisrupted: false,
           next: t.progressNote,
           jumpTab: "community"
         });
@@ -287,7 +472,7 @@
     }
 
     listEl.innerHTML = items.map(function (it) {
-      return '<article class="record-card">' +
+      return '<article class="record-card' + (it.isDisrupted ? " is-disrupted" : "") + '">' +
         '<div class="record-top">' +
           '<span class="record-id">' + escapeHtml(it.kind + " · " + it.id) + "</span>" +
           '<span class="badge ' + statusBadgeClass(it.status) + '">' + escapeHtml(it.status) + "</span>" +
@@ -295,7 +480,9 @@
         "<h4>" + escapeHtml(it.title) + "</h4>" +
         '<p class="muted small">' + escapeHtml(it.meta) + "</p>" +
         '<p class="small"><strong>Next:</strong> ' + escapeHtml(it.next) + "</p>" +
-        '<button type="button" class="text-link" data-jump-tab="' + escapeHtml(it.jumpTab) + '">Open in module →</button>' +
+        (it.isDisrupted
+          ? '<div class="record-actions"><button type="button" class="btn btn-crimson btn-sm" data-reschedule-booking="' + escapeHtml(it.id) + '">Reschedule Appointment</button></div>'
+          : '<button type="button" class="text-link" data-jump-tab="' + escapeHtml(it.jumpTab) + '">Open in module →</button>') +
       "</article>";
     }).join("");
   }
@@ -332,21 +519,40 @@
       return;
     }
 
-    listEl.innerHTML = filtered.map(function (s) {
-      const slotsHtml = s.slots.length
-        ? s.slots.map(function (sl) {
-            return '<button type="button" class="slot-chip" data-book-service="' + escapeHtml(s.id) + '" data-book-slot="' + escapeHtml(sl) + '">' + escapeHtml(sl) + "</button>";
-          }).join("")
-        : '<span class="muted small">All slots booked today.</span>';
+    const isProvider = uiState.role === "provider";
 
-      return '<article class="service-card">' +
+    listEl.innerHTML = filtered.map(function (s) {
+      const isUnavailable = Boolean(s.unavailable);
+      const slotsHtml = isUnavailable
+        ? '<span class="badge badge-crimson">Bookings paused — Doctor currently unavailable</span>'
+        : (s.slots.length
+            ? s.slots.map(function (sl) {
+                return '<button type="button" class="slot-chip" data-book-service="' + escapeHtml(s.id) + '" data-book-slot="' + escapeHtml(sl) + '">' + escapeHtml(sl) + "</button>";
+              }).join("")
+            : '<span class="muted small">All slots booked today.</span>');
+
+      const statusBadge = isUnavailable
+        ? '<span class="badge badge-crimson">Unavailable</span>'
+        : (s.verified ? '<span class="badge badge-mint">Available · Verified</span>' : "");
+
+      const providerAvailabilityBtn = isProvider
+        ? (isUnavailable
+            ? '<button type="button" class="btn btn-secondary btn-sm" data-toggle-unavailable="false" data-service-id="' + escapeHtml(s.id) + '">Restore Availability</button>'
+            : '<button type="button" class="btn btn-crimson btn-sm" data-toggle-unavailable="true" data-service-id="' + escapeHtml(s.id) + '">Mark Doctor Unavailable</button>')
+        : "";
+
+      const bookActionBtn = (!isUnavailable && s.slots.length)
+        ? '<button type="button" class="btn btn-primary btn-sm" data-book-service="' + escapeHtml(s.id) + '">Book Appointment</button>'
+        : "";
+
+      return '<article class="service-card' + (isUnavailable ? " is-unavailable" : "") + '">' +
         '<div class="service-top">' +
           "<div>" +
             '<span class="badge badge-teal">' + escapeHtml(s.type) + " · " + escapeHtml(s.specialization) + "</span>" +
             '<h3 style="margin-top:8px;">' + escapeHtml(s.name) + "</h3>" +
             '<p class="muted small">' + escapeHtml(s.facility) + "</p>" +
           "</div>" +
-          (s.verified ? '<span class="badge badge-mint">Verified</span>' : "") +
+          statusBadge +
         "</div>" +
         '<div class="service-meta">' +
           "<span><strong>Location:</strong> " + escapeHtml(s.location) + " (" + escapeHtml(s.address) + ")</span>" +
@@ -355,11 +561,11 @@
           "<span><strong>Languages:</strong> " + escapeHtml(s.languages.join(", ")) + "</span>" +
         "</div>" +
         "<div>" +
-          '<span class="small" style="font-weight:700;">Available Slots (click to book):</span>' +
+          '<span class="small" style="font-weight:700;">' + (isUnavailable ? "Availability Notice:" : "Available Slots (click to book):") + "</span>" +
           '<div class="slot-list">' + slotsHtml + "</div>" +
         "</div>" +
-        (s.slots.length
-          ? '<div class="record-actions"><button type="button" class="btn btn-primary btn-sm" data-book-service="' + escapeHtml(s.id) + '">Book Appointment</button></div>'
+        ((bookActionBtn || providerAvailabilityBtn)
+          ? '<div class="record-actions">' + bookActionBtn + providerAvailabilityBtn + "</div>"
           : "") +
       "</article>";
     }).join("");
@@ -379,69 +585,184 @@
 
     listEl.innerHTML = state.bookings.map(function (b) {
       const isDone = b.status === "Completed";
+      const isDisrupted = b.status === "Disrupted (Doctor Unavailable)";
       const isConfirmed = b.status === "Confirmed" || isDone;
       const isProvider = uiState.role === "provider";
 
-      const stepsHtml = '<div class="step-track" aria-label="Booking progress">' +
-        '<span class="step-pip is-done">1. Requested</span>' +
-        '<span class="step-pip ' + (isConfirmed ? "is-done" : "is-current") + '">2. Confirmed</span>' +
-        '<span class="step-pip ' + (isDone ? "is-done" : (isConfirmed ? "is-current" : "")) + '">3. Visit</span>' +
-      "</div>";
-
-      const providerControls = isProvider
-        ? '<div class="record-actions">' +
-            (b.status !== "Confirmed" && b.status !== "Completed"
-              ? '<button type="button" class="btn btn-secondary btn-sm" data-booking-status="Confirmed" data-booking-id="' + escapeHtml(b.id) + '">Confirm Slot</button>'
-              : "") +
-            (b.status !== "Completed"
-              ? '<button type="button" class="btn btn-outline btn-sm" data-booking-status="Completed" data-booking-id="' + escapeHtml(b.id) + '">Mark Completed</button>'
-              : "") +
+      const stepsHtml = isDisrupted
+        ? '<div class="step-track" aria-label="Booking progress">' +
+            '<span class="step-pip is-done">1. Requested</span>' +
+            '<span class="step-pip is-disrupted">2. Disrupted</span>' +
+            '<span class="step-pip is-current">3. Reschedule</span>' +
           "</div>"
-        : '<div class="record-actions">' +
-            '<button type="button" class="btn btn-outline btn-sm" data-link-medical="' + escapeHtml(b.id) + '">+ Request Blood/Meds</button>' +
-            '<button type="button" class="btn btn-outline btn-sm" data-link-volunteer="' + escapeHtml(b.id) + '">+ Request Ride</button>' +
+        : '<div class="step-track" aria-label="Booking progress">' +
+            '<span class="step-pip is-done">1. Requested</span>' +
+            '<span class="step-pip ' + (isConfirmed ? "is-done" : "is-current") + '">2. Confirmed</span>' +
+            '<span class="step-pip ' + (isDone ? "is-done" : (isConfirmed ? "is-current" : "")) + '">3. Visit</span>' +
           "</div>";
 
-      return '<article class="record-card">' +
+      let actionsHtml = "";
+      if (isDisrupted) {
+        actionsHtml = '<div class="record-actions">' +
+          '<button type="button" class="btn btn-crimson btn-sm" data-reschedule-booking="' + escapeHtml(b.id) + '">Reschedule Appointment</button>' +
+        "</div>";
+      } else if (isProvider) {
+        actionsHtml = '<div class="record-actions">' +
+          (b.status !== "Confirmed" && b.status !== "Completed"
+            ? '<button type="button" class="btn btn-secondary btn-sm" data-booking-status="Confirmed" data-booking-id="' + escapeHtml(b.id) + '">Confirm Slot</button>'
+            : "") +
+          (b.status !== "Completed"
+            ? '<button type="button" class="btn btn-outline btn-sm" data-booking-status="Completed" data-booking-id="' + escapeHtml(b.id) + '">Mark Completed</button>'
+            : "") +
+        "</div>";
+      } else {
+        actionsHtml = '<div class="record-actions">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-link-medical="' + escapeHtml(b.id) + '">+ Request Blood/Meds</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-link-volunteer="' + escapeHtml(b.id) + '">+ Request Ride</button>' +
+        "</div>";
+      }
+
+      return '<article class="record-card' + (isDisrupted ? " is-disrupted" : "") + '">' +
         '<div class="record-top">' +
           '<span class="record-id">' + escapeHtml(b.id) + "</span>" +
-          '<span class="badge ' + statusBadgeClass(b.status) + '">' + escapeHtml(b.status) + "</span>" +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            (isDisrupted && b.notified ? '<span class="badge badge-amber">Patient Alerted</span>' : "") +
+            '<span class="badge ' + statusBadgeClass(b.status) + '">' + escapeHtml(b.status) + "</span>" +
+          "</div>" +
         "</div>" +
         "<h4>" + escapeHtml(b.serviceName) + "</h4>" +
         '<p class="small"><strong>Patient:</strong> ' + escapeHtml(b.patientName) + " · <strong>Slot:</strong> " + escapeHtml(b.slot) + "</p>" +
         '<p class="muted small">' + escapeHtml(b.facility + " (" + b.location + ") · " + b.reason) + "</p>" +
         stepsHtml +
-        providerControls +
+        actionsHtml +
       "</article>";
+    }).join("");
+  }
+
+  function populateSlotsForService(service) {
+    const slotSel = document.getElementById("booking-slot");
+    if (!slotSel || !service) return;
+    slotSel.innerHTML = service.slots.map(function (sl) {
+      return '<option value="' + escapeHtml(sl) + '">' + escapeHtml(sl) + "</option>";
     }).join("");
   }
 
   function openBookingModal(serviceId, preselectedSlot) {
     const state = DB.getState();
     const service = state.services.find(function (s) { return s.id === serviceId; });
-    if (!service || !service.slots.length) return;
+    if (!service || service.unavailable || !service.slots.length) return;
 
     uiState.lastFocusedElement = document.activeElement;
+    document.getElementById("booking-reschedule-id").value = "";
     document.getElementById("booking-service-id").value = service.id;
+    document.getElementById("booking-modal-eyebrow").textContent = "Appointment Booking";
     document.getElementById("booking-modal-title").textContent = "Book with " + service.name;
+    document.getElementById("booking-submit-btn").textContent = "Confirm Appointment";
+
+    document.getElementById("reschedule-recommendation").hidden = true;
+    document.getElementById("booking-service-select-wrap").hidden = true;
+    document.getElementById("booking-connect-wrap").hidden = false;
+
     document.getElementById("booking-service-summary").innerHTML =
       "<strong>" + escapeHtml(service.name) + "</strong> · " + escapeHtml(service.specialization) + "<br>" +
       '<span class="muted small">' + escapeHtml(service.facility + " · " + service.address + " · " + service.fee) + "</span>";
 
+    populateSlotsForService(service);
     const slotSel = document.getElementById("booking-slot");
-    slotSel.innerHTML = service.slots.map(function (sl) {
-      return '<option value="' + escapeHtml(sl) + '">' + escapeHtml(sl) + "</option>";
-    }).join("");
     if (preselectedSlot && service.slots.includes(preselectedSlot)) {
       slotSel.value = preselectedSlot;
     }
 
+    document.getElementById("booking-patient-name").value = "";
+    document.getElementById("booking-patient-phone").value = "";
+    document.getElementById("booking-reason").value = "";
     document.getElementById("booking-need-transport").checked = false;
     document.getElementById("booking-need-meds").checked = false;
 
     const modal = document.getElementById("booking-modal");
     modal.hidden = false;
     slotSel.focus();
+  }
+
+  function openRescheduleModal(bookingId) {
+    const state = DB.getState();
+    const booking = state.bookings.find(function (b) { return b.id === bookingId; });
+    if (!booking) return;
+
+    const availableCandidates = state.services
+      .filter(function (s) {
+        return !s.unavailable && s.slots.length > 0 && s.id !== booking.serviceId;
+      })
+      .map(function (s) {
+        const sameSpec = s.specialization === booking.specialization;
+        const sameLoc = s.location === booking.location;
+        const score = (sameSpec ? 10 : 0) + (sameLoc ? 5 : 0) + (s.type === "Doctor" ? 2 : 0);
+        return { service: s, score: score, sameSpec: sameSpec, sameLoc: sameLoc };
+      })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    if (!availableCandidates.length) {
+      showToast("No Replacement Slots Available", "All alternative providers are currently unavailable or booked. Restore availability or try emergency care.");
+      return;
+    }
+
+    const best = availableCandidates[0];
+    const emergencyHub = state.services.find(function (s) {
+      return !s.unavailable && s.specialization === "Emergency & Trauma";
+    });
+
+    uiState.lastFocusedElement = document.activeElement;
+    document.getElementById("booking-reschedule-id").value = booking.id;
+    document.getElementById("booking-service-id").value = best.service.id;
+    document.getElementById("booking-modal-eyebrow").textContent = "Smart Reschedule · Replacement Care";
+    document.getElementById("booking-modal-title").textContent = "Reschedule " + booking.id;
+    document.getElementById("booking-submit-btn").textContent = "Confirm Rescheduled Slot";
+
+    document.getElementById("booking-service-select-wrap").hidden = false;
+    document.getElementById("booking-connect-wrap").hidden = true;
+
+    const matchReasons = [];
+    if (best.sameSpec) matchReasons.push("Same specialization (" + best.service.specialization + ")");
+    if (best.sameLoc) matchReasons.push("Same location (" + best.service.location + ")");
+    if (!matchReasons.length) matchReasons.push("Earliest available verified care (" + best.service.specialization + ")");
+
+    const recBox = document.getElementById("reschedule-recommendation");
+    recBox.hidden = false;
+    recBox.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
+        '<span class="badge badge-blue">Recommended Match</span>' +
+        '<span class="badge badge-mint">' + escapeHtml(best.service.slots[0]) + "</span>" +
+      "</div>" +
+      "<strong>" + escapeHtml(best.service.name) + "</strong> · " + escapeHtml(best.service.facility) + "<br>" +
+      '<span class="muted small">' + escapeHtml(matchReasons.join(" · ")) + " · " + escapeHtml(best.service.address) + "</span>" +
+      '<div class="reschedule-safety-note">' +
+        "<strong>Non-Diagnostic Safety Guidance:</strong> CareBridge coordinates appointment rescheduling only and does not diagnose conditions or prescribe medicines. " +
+        (emergencyHub
+          ? "For urgent or worsening symptoms, proceed directly to 24/7 emergency care such as <strong>" + escapeHtml(emergencyHub.name) + "</strong> (" + escapeHtml(emergencyHub.address) + ") or call local emergency services."
+          : "For urgent or worsening symptoms, contact a 24/7 emergency facility or local emergency services immediately.") +
+      "</div>";
+
+    document.getElementById("booking-service-summary").innerHTML =
+      "<strong>Replacing Disrupted Booking " + escapeHtml(booking.id) + ":</strong> " +
+      escapeHtml(booking.serviceName) + " (" + escapeHtml(booking.slot) + ") → select a new doctor and slot below.";
+
+    const repSel = document.getElementById("booking-replacement-service");
+    repSel.innerHTML = availableCandidates.map(function (c, idx) {
+      return '<option value="' + escapeHtml(c.service.id) + '">' +
+        escapeHtml((idx === 0 ? "★ Recommended: " : "") + c.service.name + " · " + c.service.specialization + " (" + c.service.location + ") — " + c.service.slots.length + " slot(s)") +
+      "</option>";
+    }).join("");
+    repSel.value = best.service.id;
+
+    populateSlotsForService(best.service);
+
+    document.getElementById("booking-patient-name").value = booking.patientName;
+    document.getElementById("booking-patient-phone").value = booking.patientPhone;
+    document.getElementById("booking-reason").value = booking.reason;
+
+    const modal = document.getElementById("booking-modal");
+    modal.hidden = false;
+    repSel.focus();
   }
 
   function closeBookingModal() {
@@ -597,7 +918,6 @@
 
     listEl.innerHTML = visible.map(function (t) {
       const accepted = t.status === "Accepted" || t.status === "In Progress" || t.status === "Completed";
-      const inProgress = t.status === "In Progress" || t.status === "Completed";
       const completed = t.status === "Completed";
 
       const stepsHtml = '<div class="step-track" aria-label="Volunteer task progress">' +
@@ -671,6 +991,7 @@
     populateLinkedBookingSelects(state);
     renderRoleBanner();
     applyRoleVisibility();
+    renderWakandaCommandCenter(state);
     renderHub(state);
     renderServices(state);
     renderBookings(state);
@@ -713,7 +1034,19 @@
     document.getElementById("reset-demo-btn")?.addEventListener("click", function () {
       DB.reset();
       renderAll();
-      showToast("Demo Data Reset", "Restored sample hospitals, doctors, donors, bookings, and volunteer tasks.");
+      showToast("Demo Data Reset", "Restored sample services, bookings, donors, tasks, and cleared the Response Log.");
+    });
+
+    // Notify Affected Patients (Wakanda Command Center)
+    document.getElementById("notify-disrupted-btn")?.addEventListener("click", function () {
+      const notified = DB.notifyDisruptedPatients();
+      renderAll();
+      if (notified.length) {
+        showToast(
+          "Affected Patients Notified",
+          "Dispatched simulated SMS & in-app reschedule alerts to " + notified.length + " affected patient(s)."
+        );
+      }
     });
 
     // Hub filter pills
@@ -793,6 +1126,14 @@
     medBloodSel?.addEventListener("change", syncDonorMatchingFromForm);
     medLocSel?.addEventListener("change", syncDonorMatchingFromForm);
 
+    // Replacement service change inside Reschedule modal updates slots
+    document.getElementById("booking-replacement-service")?.addEventListener("change", function (e) {
+      const selectedId = e.target.value;
+      document.getElementById("booking-service-id").value = selectedId;
+      const svc = DB.getState().services.find(function (s) { return s.id === selectedId; });
+      if (svc) populateSlotsForService(svc);
+    });
+
     // Booking modal handlers
     document.getElementById("close-booking-modal")?.addEventListener("click", closeBookingModal);
     document.getElementById("cancel-booking-modal")?.addEventListener("click", closeBookingModal);
@@ -803,14 +1144,36 @@
       if (e.key === "Escape") closeBookingModal();
     });
 
-    // Submit Booking Form
+    // Submit Booking OR Reschedule Form
     document.getElementById("booking-form")?.addEventListener("submit", function (e) {
       e.preventDefault();
-      const serviceId = document.getElementById("booking-service-id").value;
+      const rescheduleId = document.getElementById("booking-reschedule-id").value;
       const slot = document.getElementById("booking-slot").value;
       const patientName = document.getElementById("booking-patient-name").value;
       const patientPhone = document.getElementById("booking-patient-phone").value;
       const reason = document.getElementById("booking-reason").value;
+
+      if (rescheduleId) {
+        const replacementId = document.getElementById("booking-replacement-service").value;
+        const updated = DB.rescheduleBooking(rescheduleId, {
+          serviceId: replacementId,
+          slot: slot,
+          patientName: patientName,
+          patientPhone: patientPhone,
+          reason: reason
+        });
+        e.target.reset();
+        document.getElementById("booking-reschedule-id").value = "";
+        closeBookingModal();
+        renderAll();
+        showToast(
+          "Appointment Rescheduled",
+          updated.id + " updated in place to " + updated.serviceName + " (" + updated.slot + "). Status: Confirmed."
+        );
+        return;
+      }
+
+      const serviceId = document.getElementById("booking-service-id").value;
       const needTransport = document.getElementById("booking-need-transport").checked;
       const needMeds = document.getElementById("booking-need-meds").checked;
 
@@ -906,6 +1269,31 @@
       const switchRoleBtn = e.target.closest("[data-switch-role]");
       if (switchRoleBtn) {
         setRole(switchRoleBtn.dataset.switchRole);
+        return;
+      }
+
+      const toggleUnavailBtn = e.target.closest("[data-toggle-unavailable]");
+      if (toggleUnavailBtn) {
+        const makeUnavailable = toggleUnavailBtn.dataset.toggleUnavailable === "true";
+        const svcId = toggleUnavailBtn.dataset.serviceId;
+        const res = DB.setServiceAvailability(svcId, makeUnavailable);
+        renderAll();
+        if (res) {
+          if (makeUnavailable) {
+            showToast(
+              "Doctor Marked Unavailable",
+              res.service.name + " paused. " + res.affectedBookings.length + " active booking(s) flagged as Disrupted."
+            );
+          } else {
+            showToast("Availability Restored", res.service.name + " is open for appointments again.");
+          }
+        }
+        return;
+      }
+
+      const rescheduleBtn = e.target.closest("[data-reschedule-booking]");
+      if (rescheduleBtn) {
+        openRescheduleModal(rescheduleBtn.dataset.rescheduleBooking);
         return;
       }
 

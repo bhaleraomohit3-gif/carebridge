@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareBridge — Healthcare &amp; Human Welfare Coordination</title>
+  <title>CareBridge — Team X-Men · Healthcare &amp; Human Welfare</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
 
   <!-- Emergency / Medical Scope Disclaimer -->
   <div class="disclaimer-bar" role="region" aria-label="Service scope notice">
-    <div class="container disclaimer-inner">
+    <div class="disclaimer-inner">
       <span class="disclaimer-badge">Coordination Notice</span>
       <p>
         CareBridge coordinates healthcare appointments, blood &amp; medicine assistance, and community volunteer support.
@@ -21,475 +21,585 @@
     </div>
   </div>
 
-  <!-- Top Navigation & Role Switcher -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" opacity="0.35"/>
-          </svg>
-        </div>
-        <div>
-          <span class="brand-name">CareBridge</span>
-          <span class="brand-tag">Healthcare &amp; Human Welfare</span>
-        </div>
-      </div>
-
-      <div class="header-controls">
-        <!-- Role Switcher -->
-        <div class="role-switcher" role="group" aria-label="Switch user role view">
-          <button type="button" class="role-btn is-active" data-role="patient" aria-pressed="true">
-            <span class="role-dot" aria-hidden="true"></span>
-            Patient View
-          </button>
-          <button type="button" class="role-btn" data-role="provider" aria-pressed="false">
-            <span class="role-dot" aria-hidden="true"></span>
-            Provider &amp; Donor
-          </button>
-          <button type="button" class="role-btn" data-role="volunteer" aria-pressed="false">
-            <span class="role-dot" aria-hidden="true"></span>
-            Volunteer
-          </button>
-        </div>
-
-        <!-- Accessibility & Demo Controls -->
-        <div class="a11y-controls" role="group" aria-label="Accessibility and demo controls">
-          <button type="button" id="toggle-text-size" class="icon-btn" aria-pressed="false" title="Toggle large text mode">
-            A+ <span class="sr-only">Large text</span>
-          </button>
-          <button type="button" id="toggle-contrast" class="icon-btn" aria-pressed="false" title="Toggle high contrast mode">
-            Contrast
-          </button>
-          <button type="button" id="reset-demo-btn" class="icon-btn icon-btn-subtle" title="Reset sample data">
-            Reset Data
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Primary Feature Tabs -->
-    <nav class="main-nav" aria-label="Primary application sections">
-      <div class="container nav-inner">
-        <div class="nav-tabs" role="tablist" aria-label="Application modules">
-          <button type="button" class="nav-tab is-active" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
-            Journey Hub
-          </button>
-          <button type="button" class="nav-tab" role="tab" id="tab-services" aria-selected="false" aria-controls="panel-services" data-tab="services">
-            1. Healthcare &amp; Booking
-          </button>
-          <button type="button" class="nav-tab" role="tab" id="tab-medical" aria-selected="false" aria-controls="panel-medical" data-tab="medical">
-            2. Blood &amp; Medical Aid
-          </button>
-          <button type="button" class="nav-tab" role="tab" id="tab-community" aria-selected="false" aria-controls="panel-community" data-tab="community">
-            3. Community &amp; Volunteers
-          </button>
-        </div>
-        <div class="nav-summary" id="nav-summary" aria-live="polite"></div>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Live region for screen reader feedback -->
-  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-
-  <main id="main-content" class="container main-content" tabindex="-1">
-    <!-- Role Context Banner -->
-    <section class="role-banner" id="role-banner" aria-live="polite"></section>
-
-    <!-- PANEL 0: JOURNEY HUB / CONNECTED OVERVIEW -->
-    <section id="panel-overview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-overview">
-      <div class="hero-card">
-        <div class="hero-copy">
-          <p class="eyebrow">Track 03 · Healthcare &amp; Human Welfare</p>
-          <h1>One clear place to find care, request medical aid, and coordinate community support.</h1>
-          <p class="hero-lead">
-            Follow a connected care journey: explore verified doctors and clinics, book an appointment,
-            match with registered blood donors or medicine providers, and arrange practical volunteer help—with transparent status at every step.
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-jump-tab="services">Find Doctors &amp; Book</button>
-            <button type="button" class="btn btn-secondary" data-jump-tab="medical">Request Blood / Medicine</button>
-            <button type="button" class="btn btn-outline" data-jump-tab="community">Request Volunteer Help</button>
+  <!-- Dashboard Shell: Dark Charcoal Left Sidebar + Light Stone Main Workspace -->
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Application navigation sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
+              <path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
           </div>
-        </div>
-        <div class="hero-metrics" id="hub-metrics" aria-label="Live platform activity summary"></div>
-      </div>
-
-      <!-- How the 3 features connect -->
-      <section class="section-block" aria-labelledby="flow-heading">
-        <div class="section-head">
           <div>
-            <h2 id="flow-heading">How Your Care Journey Connects</h2>
-            <p class="muted">Every booking or request links together so nothing falls through the cracks.</p>
+            <span class="brand-name">CareBridge</span>
+            <span class="brand-tag">Tactical Healthcare Hub</span>
           </div>
         </div>
-        <div class="journey-flow">
-          <article class="flow-step">
-            <span class="flow-num">Step 1</span>
-            <h3>Healthcare Services &amp; Booking</h3>
-            <p>Search hospitals, clinics, and doctors by specialization and location. Book an available slot and optionally link support needs directly.</p>
-            <button type="button" class="text-link" data-jump-tab="services">Explore Healthcare Services →</button>
-          </article>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <article class="flow-step">
-            <span class="flow-num">Step 2</span>
-            <h3>Medical Assistance &amp; Blood Requests</h3>
-            <p>Submit requests for blood, medicines, or aid. Filter matching registered donors and pharmacies by blood group and location, and track progress.</p>
-            <button type="button" class="text-link" data-jump-tab="medical">Submit Medical Request →</button>
-          </article>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <article class="flow-step">
-            <span class="flow-num">Step 3</span>
-            <h3>Community &amp; Volunteer Assistance</h3>
-            <p>Request hospital rides, medical supply delivery, or elderly care. Volunteers accept tasks and update status from active to completed.</p>
-            <button type="button" class="text-link" data-jump-tab="community">Open Volunteer Support →</button>
-          </article>
-        </div>
-      </section>
 
-      <!-- Live Unified Activity Board -->
-      <section class="section-block" aria-labelledby="activity-heading">
-        <div class="section-head">
+        <div class="team-badge" aria-label="Team badge">
+          <span class="team-badge-dot" aria-hidden="true"></span>
+          <span>Team X-Men · WebVerse '26 Track 03</span>
+        </div>
+
+        <p class="sidebar-section-label">Care Modules</p>
+
+        <!-- Primary Feature Tabs -->
+        <nav class="main-nav" aria-label="Primary application sections">
+          <div class="nav-tabs" role="tablist" aria-label="Application modules">
+            <button type="button" class="nav-tab is-active" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="14" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="3" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="14" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <span>Journey Hub</span>
+            </button>
+            <button type="button" class="nav-tab" role="tab" id="tab-services" aria-selected="false" aria-controls="panel-services" data-tab="services">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>1. Healthcare &amp; Booking</span>
+            </button>
+            <button type="button" class="nav-tab" role="tab" id="tab-medical" aria-selected="false" aria-controls="panel-medical" data-tab="medical">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0c0-4.3-6-11-6-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <span>2. Blood &amp; Medical Aid</span>
+            </button>
+            <button type="button" class="nav-tab" role="tab" id="tab-community" aria-selected="false" aria-controls="panel-community" data-tab="community">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M3.5 19a5.5 5.5 0 0 1 11 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M15.5 19h5a4 4 0 0 0-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>3. Community &amp; Volunteers</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-note">
+          <span class="sidebar-dot" aria-hidden="true"></span>
           <div>
-            <h2 id="activity-heading">Live Care &amp; Support Tracker</h2>
-            <p class="muted">Recent bookings, blood/medicine requests, and volunteer tasks stored in the local database.</p>
+            <strong>Wakanda Response Ready</strong>
+            <span>Client-Side Store (localStorage)</span>
           </div>
-          <div class="filter-pills" id="hub-filter-pills" role="group" aria-label="Filter tracker items">
-            <button type="button" class="pill is-active" data-hub-filter="all">All Records</button>
-            <button type="button" class="pill" data-hub-filter="bookings">Appointments</button>
-            <button type="button" class="pill" data-hub-filter="medical">Blood &amp; Medical Aid</button>
-            <button type="button" class="pill" data-hub-filter="volunteer">Volunteer Tasks</button>
-          </div>
-        </div>
-        <div id="hub-tracker-list" class="tracker-grid"></div>
-      </section>
-    </section>
-
-    <!-- PANEL 1: HEALTHCARE SERVICES & APPOINTMENT BOOKING -->
-    <section id="panel-services" class="tab-panel" role="tabpanel" aria-labelledby="tab-services" hidden>
-      <div class="panel-header">
-        <div>
-          <p class="eyebrow">Feature 1 · Healthcare Services &amp; Appointment Booking</p>
-          <h2>Find Hospitals, Clinics &amp; Doctors</h2>
-          <p class="muted">Search by doctor, hospital, or service, filter by specialization and location, and book an open time slot.</p>
         </div>
       </div>
+    </aside>
 
-      <!-- Search & Filters -->
-      <form class="filter-bar card" id="service-filters" onsubmit="return false;" aria-label="Filter healthcare services">
-        <div class="field">
-          <label for="service-search">Search doctor, hospital, or service</label>
-          <input id="service-search" type="search" placeholder="e.g., Dr. Sharma, Cardiology, General Clinic..." />
-        </div>
-        <div class="field">
-          <label for="service-type">Facility Type</label>
-          <select id="service-type">
-            <option value="all">All (Doctors, Hospitals &amp; Clinics)</option>
-            <option value="Doctor">Doctors</option>
-            <option value="Hospital">Hospitals</option>
-            <option value="Clinic">Community Clinics</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="service-spec">Specialization</label>
-          <select id="service-spec">
-            <option value="all">All Specializations</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="service-loc">Location</label>
-          <select id="service-loc">
-            <option value="all">All Locations</option>
-          </select>
-        </div>
-        <div class="field field-actions">
-          <button type="button" id="reset-service-filters" class="btn btn-outline btn-sm">Clear Filters</button>
-        </div>
-      </form>
-
-      <div class="two-col-layout">
-        <div class="primary-col">
-          <div class="results-bar">
-            <p id="services-count" class="muted" aria-live="polite"></p>
+    <!-- Light Stone Main Workspace -->
+    <div class="workspace">
+      <!-- Top Utility Bar -->
+      <header class="site-header">
+        <div class="utility-bar">
+          <!-- Role Switcher -->
+          <div class="role-switcher" role="group" aria-label="Switch user role view">
+            <button type="button" class="role-btn is-active" data-role="patient" aria-pressed="true">
+              <span class="role-dot" aria-hidden="true"></span>
+              Patient View
+            </button>
+            <button type="button" class="role-btn" data-role="provider" aria-pressed="false">
+              <span class="role-dot" aria-hidden="true"></span>
+              Provider &amp; Donor
+            </button>
+            <button type="button" class="role-btn" data-role="volunteer" aria-pressed="false">
+              <span class="role-dot" aria-hidden="true"></span>
+              Volunteer
+            </button>
           </div>
-          <div id="services-list" class="cards-grid"></div>
-        </div>
 
-        <aside class="side-col" aria-labelledby="bookings-aside-heading">
-          <div class="card sticky-card">
-            <div class="card-head-row">
-              <h3 id="bookings-aside-heading">Appointments &amp; Status</h3>
-              <span class="badge badge-teal" id="bookings-count-badge">0</span>
+          <!-- Live Summary & Accessibility / Demo Controls -->
+          <div class="utility-right">
+            <div class="nav-summary" id="nav-summary" aria-live="polite"></div>
+
+            <div class="a11y-controls" role="group" aria-label="Accessibility and demo controls">
+              <button type="button" id="toggle-text-size" class="icon-btn" aria-pressed="false" title="Toggle large text mode">
+                A+ <span class="sr-only">Large text</span>
+              </button>
+              <button type="button" id="toggle-contrast" class="icon-btn" aria-pressed="false" title="Toggle high contrast mode">
+                Contrast
+              </button>
+              <button type="button" id="reset-demo-btn" class="icon-btn icon-btn-subtle" title="Reset sample data">
+                Reset Data
+              </button>
             </div>
-            <p class="muted small">Track confirmations, check what happens next, or link transport/medical aid to a booking.</p>
-            <div id="bookings-list" class="stack-list"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- PANEL 2: MEDICAL ASSISTANCE & BLOOD REQUESTS -->
-    <section id="panel-medical" class="tab-panel" role="tabpanel" aria-labelledby="tab-medical" hidden>
-      <div class="panel-header">
-        <div>
-          <p class="eyebrow">Feature 2 · Medical Assistance &amp; Blood Requests</p>
-          <h2>Request Blood, Medicines &amp; Medical Aid</h2>
-          <p class="muted">Submit a straightforward request, automatically view matching registered donors or pharmacies, and track your request status.</p>
-        </div>
-      </div>
-
-      <div class="two-col-layout" id="medical-layout">
-        <!-- Submit Medical Request Form (Patient) + Requests Status Tracker -->
-        <div class="primary-col">
-          <div class="card role-only-patient" id="medical-request-card">
-            <h3>Submit a Medical Assistance or Blood Request</h3>
-            <p class="muted small">Clear details help donors and assistance providers respond faster.</p>
-            <form id="medical-request-form" class="form-grid">
-              <div class="field">
-                <label for="med-category">Assistance Type <span class="req">*</span></label>
-                <select id="med-category" required>
-                  <option value="Blood">Blood Request</option>
-                  <option value="Medicines">Essential Medicines</option>
-                  <option value="Medical Equipment">Medical Equipment / Diagnostics Aid</option>
-                </select>
-              </div>
-              <div class="field" id="med-blood-group-wrap">
-                <label for="med-blood-group">Blood Group Needed <span class="req">*</span></label>
-                <select id="med-blood-group">
-                  <option value="O-">O-</option>
-                  <option value="O+">O+</option>
-                  <option value="A+">A+</option>
-                  <option value="A-">A-</option>
-                  <option value="B+">B+</option>
-                  <option value="B-">B-</option>
-                  <option value="AB+">AB+</option>
-                  <option value="AB-">AB-</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="med-urgency">Urgency Level <span class="req">*</span></label>
-                <select id="med-urgency" required>
-                  <option value="Urgent">Urgent (Within 24 hours)</option>
-                  <option value="Critical">Critical (Immediate coordination)</option>
-                  <option value="Routine">Routine (2–3 days)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="med-location">Hospital / Area Location <span class="req">*</span></label>
-                <select id="med-location" required></select>
-              </div>
-              <div class="field field-full">
-                <label for="med-item">Specific Item / Units Needed <span class="req">*</span></label>
-                <input id="med-item" type="text" required placeholder="e.g., 2 units Whole Blood, Insulin Glargine 100IU, Portable Oxygen Cylinder" />
-              </div>
-              <div class="field">
-                <label for="med-patient">Patient / Requester Name <span class="req">*</span></label>
-                <input id="med-patient" type="text" required placeholder="Full name" />
-              </div>
-              <div class="field">
-                <label for="med-contact">Contact Phone / Note <span class="req">*</span></label>
-                <input id="med-contact" type="text" required placeholder="e.g., +91 98201 44120" />
-              </div>
-              <div class="field field-full">
-                <label for="med-linked-booking">Link to an Existing Appointment (Optional)</label>
-                <select id="med-linked-booking">
-                  <option value="">None — Standalone request</option>
-                </select>
-              </div>
-              <div class="field field-full">
-                <label for="med-notes">Additional Instructions for Donor / Provider</label>
-                <textarea id="med-notes" rows="2" placeholder="Ward number, prescription availability, or pickup window"></textarea>
-              </div>
-              <div class="field field-full form-footer">
-                <div class="what-next-mini">
-                  <strong>What happens next:</strong> Your request is immediately matched against verified donors &amp; aid providers below and appears in the status tracker.
-                </div>
-                <button type="submit" class="btn btn-primary">Submit Assistance Request</button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Submitted Medical Requests Tracker -->
-          <div class="section-subblock">
-            <div class="card-head-row">
-              <h3>Medical Assistance Requests &amp; Status</h3>
-              <span class="badge badge-teal" id="medical-requests-badge">0</span>
-            </div>
-            <div id="medical-requests-list" class="stack-list"></div>
           </div>
         </div>
+      </header>
 
-        <!-- Matching Registered Donors & Assistance Providers -->
-        <aside class="side-col" aria-labelledby="donors-heading">
-          <div class="card">
-            <div class="card-head-row">
-              <h3 id="donors-heading">Matching Donors &amp; Aid Providers</h3>
-              <span class="badge badge-mint" id="donors-count-badge">0</span>
-            </div>
-            <p class="muted small">Filter registered blood donors, pharmacies, and medical welfare organizations by blood group and location.</p>
+      <!-- Live region for screen reader feedback -->
+      <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-            <div class="donor-filters">
-              <div class="field">
-                <label for="donor-type-filter">Provider Type</label>
-                <select id="donor-type-filter">
-                  <option value="all">All Donors &amp; Providers</option>
-                  <option value="Blood Donor">Blood Donors</option>
-                  <option value="Medicine Provider">Medicine / Pharmacy Aid</option>
-                  <option value="Equipment Aid">Medical Equipment Aid</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="donor-blood-filter">Blood Group</label>
-                <select id="donor-blood-filter">
-                  <option value="all">Any Blood Group</option>
-                  <option value="O-">O-</option>
-                  <option value="O+">O+</option>
-                  <option value="A+">A+</option>
-                  <option value="A-">A-</option>
-                  <option value="B+">B+</option>
-                  <option value="B-">B-</option>
-                  <option value="AB+">AB+</option>
-                  <option value="AB-">AB-</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="donor-loc-filter">Location</label>
-                <select id="donor-loc-filter">
-                  <option value="all">All Locations</option>
-                </select>
-              </div>
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Role Context Banner -->
+        <section class="role-banner" id="role-banner" aria-live="polite"></section>
+
+        <!-- PANEL 0: JOURNEY HUB + WAKANDA MEDICAL RESPONSE SYSTEM -->
+        <section id="panel-overview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-overview">
+          <!-- WAKANDA MEDICAL RESPONSE SYSTEM COMMAND PANEL -->
+          <section class="wakanda-panel" id="wakanda-command-panel" aria-labelledby="wakanda-heading">
+            <div class="wakanda-protocol-banner" id="wakanda-protocol-banner" hidden>
+              <span class="protocol-pulse" aria-hidden="true"></span>
+              <span>WAKANDA RESPONSE PROTOCOL ACTIVE · ADMIN ACTION REQUIRED</span>
             </div>
 
-            <div id="donors-list" class="stack-list"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- PANEL 3: COMMUNITY SUPPORT & VOLUNTEER ASSISTANCE -->
-    <section id="panel-community" class="tab-panel" role="tabpanel" aria-labelledby="tab-community" hidden>
-      <div class="panel-header">
-        <div>
-          <p class="eyebrow">Feature 3 · Community Support &amp; Volunteer Assistance</p>
-          <h2>Practical Help &amp; Volunteer Dispatch</h2>
-          <p class="muted">Request hospital transport, medical supplies pickup, or elderly care. Volunteers can accept open tasks and update progress transparently.</p>
-        </div>
-      </div>
-
-      <div class="two-col-layout" id="community-layout">
-        <!-- Request Practical Help Form -->
-        <div class="primary-col role-only-patient" id="volunteer-form-col">
-          <div class="card" id="volunteer-request-card">
-            <h3>Request Practical Community Support</h3>
-            <p class="muted small">Connect with verified community volunteers for day-to-day healthcare support.</p>
-            <form id="volunteer-request-form" class="form-grid">
-              <div class="field">
-                <label for="vol-type">Support Needed <span class="req">*</span></label>
-                <select id="vol-type" required>
-                  <option value="Hospital Transportation">Hospital Transportation</option>
-                  <option value="Medical Supplies Delivery">Medical Supplies Delivery</option>
-                  <option value="Elderly Care & Companion">Elderly Care &amp; Companion</option>
-                  <option value="Post-Discharge Home Help">Post-Discharge Home Help</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="vol-location">Neighborhood / Location <span class="req">*</span></label>
-                <select id="vol-location" required></select>
-              </div>
-              <div class="field">
-                <label for="vol-when">Preferred Date &amp; Time <span class="req">*</span></label>
-                <input id="vol-when" type="text" required placeholder="e.g., Tomorrow, 9:30 AM" />
-              </div>
-              <div class="field">
-                <label for="vol-urgency">Priority <span class="req">*</span></label>
-                <select id="vol-urgency" required>
-                  <option value="Standard">Standard</option>
-                  <option value="Urgent">Urgent</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="vol-requester">Requester Name <span class="req">*</span></label>
-                <input id="vol-requester" type="text" required placeholder="Full name" />
-              </div>
-              <div class="field">
-                <label for="vol-contact">Contact Info <span class="req">*</span></label>
-                <input id="vol-contact" type="text" required placeholder="Phone number" />
-              </div>
-              <div class="field field-full">
-                <label for="vol-linked-booking">Link to Appointment (Optional)</label>
-                <select id="vol-linked-booking">
-                  <option value="">None — General support request</option>
-                </select>
-              </div>
-              <div class="field field-full">
-                <label for="vol-details">Task Details &amp; Accessibility Needs <span class="req">*</span></label>
-                <textarea id="vol-details" rows="2" required placeholder="e.g., Wheelchair-accessible ride from Westgate to Metro Heart Hospital; return trip around 12:30 PM."></textarea>
-              </div>
-              <div class="field field-full form-footer">
-                <div class="what-next-mini">
-                  <strong>What happens next:</strong> Nearby volunteers see your request immediately. Once a volunteer accepts, you can follow status updates here.
-                </div>
-                <button type="submit" class="btn btn-primary">Post Support Request</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- Volunteer Action Board: Open, Active & Completed Assistance -->
-        <div class="primary-col">
-          <div class="card">
-            <div class="card-head-row">
+            <div class="wakanda-head">
               <div>
-                <h3>Assistance Board (Open, Active &amp; Completed)</h3>
-                <p class="muted small">Switch to <strong>Volunteer View</strong> above to accept tasks and update progress, or preview volunteer controls below.</p>
+                <p class="eyebrow eyebrow-violet">Command Center · Real-Time Coordination</p>
+                <h2 id="wakanda-heading">Wakanda Medical Response System</h2>
+                <p class="muted small">Live operational telemetry across healthcare availability, disrupted appointments, blood/medical aid, and volunteer dispatch.</p>
               </div>
-              <div class="volunteer-identity" id="volunteer-identity-wrap">
-                <label for="active-volunteer-name" class="sr-only">Active Volunteer Name</label>
-                <select id="active-volunteer-name" title="Select active volunteer profile">
-                  <option value="Aarav Mehta (Verified Volunteer)">Aarav Mehta (Volunteer)</option>
-                  <option value="Elena Brooks (Community Driver)">Elena Brooks (Driver)</option>
-                  <option value="Sana Qureshi (Elder Care Aide)">Sana Qureshi (Elder Care)</option>
-                </select>
+              <div class="wakanda-head-actions">
+                <span class="status-pill status-stable" id="wakanda-status-pill" aria-live="polite">STATUS: STABLE</span>
+                <button type="button" class="btn btn-crimson btn-sm" id="notify-disrupted-btn" hidden>
+                  Notify Affected Patients
+                </button>
               </div>
             </div>
 
-            <div class="subtabs" role="tablist" aria-label="Volunteer assistance status filter">
-              <button type="button" class="subtab is-active" data-vol-tab="all" role="tab" aria-selected="true">
-                All (<span id="vol-count-all">0</span>)
-              </button>
-              <button type="button" class="subtab" data-vol-tab="open" role="tab" aria-selected="false">
-                Open Requests (<span id="vol-count-open">0</span>)
-              </button>
-              <button type="button" class="subtab" data-vol-tab="active" role="tab" aria-selected="false">
-                Active Assistance (<span id="vol-count-active">0</span>)
-              </button>
-              <button type="button" class="subtab" data-vol-tab="completed" role="tab" aria-selected="false">
-                Completed (<span id="vol-count-completed">0</span>)
-              </button>
-            </div>
+            <!-- 4 Live Command Metrics -->
+            <div class="wakanda-metrics" id="wakanda-metrics" aria-label="Wakanda live command metrics"></div>
 
-            <div id="volunteer-tasks-list" class="stack-list"></div>
+            <!-- Situations Requiring Administrative Attention + Response Log -->
+            <div class="wakanda-grid">
+              <div class="wakanda-subpanel">
+                <div class="card-head-row">
+                  <h3>Situations Requiring Administrative Attention</h3>
+                  <span class="badge badge-neutral" id="wakanda-alerts-count">0</span>
+                </div>
+                <div id="wakanda-alerts-list" class="stack-list"></div>
+              </div>
+
+              <div class="wakanda-subpanel">
+                <div class="card-head-row">
+                  <h3>Response Log</h3>
+                  <span class="badge badge-violet" id="wakanda-log-count">0</span>
+                </div>
+                <div id="wakanda-response-log" class="log-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="hero-card">
+            <div class="hero-copy">
+              <p class="eyebrow">Track 03 · Healthcare &amp; Human Welfare</p>
+              <h1>One clear place to find care, request medical aid, and coordinate community support.</h1>
+              <p class="hero-lead">
+                Follow a connected care journey: explore verified doctors and clinics, book an appointment,
+                match with registered blood donors or medicine providers, and arrange practical volunteer help—with transparent status at every step.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-jump-tab="services">Find Doctors &amp; Book</button>
+                <button type="button" class="btn btn-secondary" data-jump-tab="medical">Request Blood / Medicine</button>
+                <button type="button" class="btn btn-outline" data-jump-tab="community">Request Volunteer Help</button>
+              </div>
+            </div>
+            <div class="hero-metrics" id="hub-metrics" aria-label="Live platform activity summary"></div>
           </div>
-        </div>
-      </div>
-    </section>
-  </main>
 
-  <!-- Appointment Booking Modal -->
+          <!-- How the 3 features connect -->
+          <section class="section-block" aria-labelledby="flow-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="flow-heading">How Your Care Journey Connects</h2>
+                <p class="muted">Every booking or request links together so nothing falls through the cracks.</p>
+              </div>
+            </div>
+            <div class="journey-flow">
+              <article class="flow-step">
+                <span class="flow-num flow-num-mint">Step 1</span>
+                <h3>Healthcare Services &amp; Booking</h3>
+                <p>Search hospitals, clinics, and doctors by specialization and location. Book an available slot and optionally link support needs directly.</p>
+                <button type="button" class="text-link" data-jump-tab="services">Explore Healthcare Services →</button>
+              </article>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <article class="flow-step">
+                <span class="flow-num flow-num-rose">Step 2</span>
+                <h3>Medical Assistance &amp; Blood Requests</h3>
+                <p>Submit requests for blood, medicines, or aid. Filter matching registered donors and pharmacies by blood group and location, and track progress.</p>
+                <button type="button" class="text-link" data-jump-tab="medical">Submit Medical Request →</button>
+              </article>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <article class="flow-step">
+                <span class="flow-num flow-num-blue">Step 3</span>
+                <h3>Community &amp; Volunteer Assistance</h3>
+                <p>Request hospital rides, medical supply delivery, or elderly care. Volunteers accept tasks and update status from active to completed.</p>
+                <button type="button" class="text-link" data-jump-tab="community">Open Volunteer Support →</button>
+              </article>
+            </div>
+          </section>
+
+          <!-- Live Unified Activity Board -->
+          <section class="section-block" aria-labelledby="activity-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="activity-heading">Live Care &amp; Support Tracker</h2>
+                <p class="muted">Recent bookings, blood/medicine requests, and volunteer tasks stored in the local database.</p>
+              </div>
+              <div class="filter-pills" id="hub-filter-pills" role="group" aria-label="Filter tracker items">
+                <button type="button" class="pill is-active" data-hub-filter="all">All Records</button>
+                <button type="button" class="pill" data-hub-filter="bookings">Appointments</button>
+                <button type="button" class="pill" data-hub-filter="medical">Blood &amp; Medical Aid</button>
+                <button type="button" class="pill" data-hub-filter="volunteer">Volunteer Tasks</button>
+              </div>
+            </div>
+            <div id="hub-tracker-list" class="tracker-grid"></div>
+          </section>
+        </section>
+
+        <!-- PANEL 1: HEALTHCARE SERVICES & APPOINTMENT BOOKING -->
+        <section id="panel-services" class="tab-panel" role="tabpanel" aria-labelledby="tab-services" hidden>
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Feature 1 · Healthcare Services &amp; Appointment Booking</p>
+              <h2>Find Hospitals, Clinics &amp; Doctors</h2>
+              <p class="muted">Search by doctor, hospital, or service, filter by specialization and location, and book an open time slot.</p>
+            </div>
+          </div>
+
+          <!-- Search & Filters -->
+          <form class="filter-bar card" id="service-filters" onsubmit="return false;" aria-label="Filter healthcare services">
+            <div class="field">
+              <label for="service-search">Search doctor, hospital, or service</label>
+              <input id="service-search" type="search" placeholder="e.g., Dr. Sharma, Cardiology, General Clinic..." />
+            </div>
+            <div class="field">
+              <label for="service-type">Facility Type</label>
+              <select id="service-type">
+                <option value="all">All (Doctors, Hospitals &amp; Clinics)</option>
+                <option value="Doctor">Doctors</option>
+                <option value="Hospital">Hospitals</option>
+                <option value="Clinic">Community Clinics</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="service-spec">Specialization</label>
+              <select id="service-spec">
+                <option value="all">All Specializations</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="service-loc">Location</label>
+              <select id="service-loc">
+                <option value="all">All Locations</option>
+              </select>
+            </div>
+            <div class="field field-actions">
+              <button type="button" id="reset-service-filters" class="btn btn-outline btn-sm">Clear Filters</button>
+            </div>
+          </form>
+
+          <div class="two-col-layout">
+            <div class="primary-col">
+              <div class="results-bar">
+                <p id="services-count" class="muted" aria-live="polite"></p>
+              </div>
+              <div id="services-list" class="cards-grid"></div>
+            </div>
+
+            <aside class="side-col" aria-labelledby="bookings-aside-heading">
+              <div class="card sticky-card">
+                <div class="card-head-row">
+                  <h3 id="bookings-aside-heading">Appointments &amp; Status</h3>
+                  <span class="badge badge-teal" id="bookings-count-badge">0</span>
+                </div>
+                <p class="muted small">Track confirmations, reschedule disrupted visits, or link transport/medical aid to a booking.</p>
+                <div id="bookings-list" class="stack-list"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANEL 2: MEDICAL ASSISTANCE & BLOOD REQUESTS -->
+        <section id="panel-medical" class="tab-panel" role="tabpanel" aria-labelledby="tab-medical" hidden>
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Feature 2 · Medical Assistance &amp; Blood Requests</p>
+              <h2>Request Blood, Medicines &amp; Medical Aid</h2>
+              <p class="muted">Submit a straightforward request, automatically view matching registered donors or pharmacies, and track your request status.</p>
+            </div>
+          </div>
+
+          <div class="two-col-layout" id="medical-layout">
+            <!-- Submit Medical Request Form (Patient) + Requests Status Tracker -->
+            <div class="primary-col">
+              <div class="card role-only-patient" id="medical-request-card">
+                <h3>Submit a Medical Assistance or Blood Request</h3>
+                <p class="muted small">Clear details help donors and assistance providers respond faster.</p>
+                <form id="medical-request-form" class="form-grid">
+                  <div class="field">
+                    <label for="med-category">Assistance Type <span class="req">*</span></label>
+                    <select id="med-category" required>
+                      <option value="Blood">Blood Request</option>
+                      <option value="Medicines">Essential Medicines</option>
+                      <option value="Medical Equipment">Medical Equipment / Diagnostics Aid</option>
+                    </select>
+                  </div>
+                  <div class="field" id="med-blood-group-wrap">
+                    <label for="med-blood-group">Blood Group Needed <span class="req">*</span></label>
+                    <select id="med-blood-group">
+                      <option value="O-">O-</option>
+                      <option value="O+">O+</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="med-urgency">Urgency Level <span class="req">*</span></label>
+                    <select id="med-urgency" required>
+                      <option value="Urgent">Urgent (Within 24 hours)</option>
+                      <option value="Critical">Critical (Immediate coordination)</option>
+                      <option value="Routine">Routine (2–3 days)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="med-location">Hospital / Area Location <span class="req">*</span></label>
+                    <select id="med-location" required></select>
+                  </div>
+                  <div class="field field-full">
+                    <label for="med-item">Specific Item / Units Needed <span class="req">*</span></label>
+                    <input id="med-item" type="text" required placeholder="e.g., 2 units Whole Blood, Insulin Glargine 100IU, Portable Oxygen Cylinder" />
+                  </div>
+                  <div class="field">
+                    <label for="med-patient">Patient / Requester Name <span class="req">*</span></label>
+                    <input id="med-patient" type="text" required placeholder="Full name" />
+                  </div>
+                  <div class="field">
+                    <label for="med-contact">Contact Phone / Note <span class="req">*</span></label>
+                    <input id="med-contact" type="text" required placeholder="e.g., +91 98201 44120" />
+                  </div>
+                  <div class="field field-full">
+                    <label for="med-linked-booking">Link to an Existing Appointment (Optional)</label>
+                    <select id="med-linked-booking">
+                      <option value="">None — Standalone request</option>
+                    </select>
+                  </div>
+                  <div class="field field-full">
+                    <label for="med-notes">Additional Instructions for Donor / Provider</label>
+                    <textarea id="med-notes" rows="2" placeholder="Ward number, prescription availability, or pickup window"></textarea>
+                  </div>
+                  <div class="field field-full form-footer">
+                    <div class="what-next-mini">
+                      <strong>What happens next:</strong> Your request is immediately matched against verified donors &amp; aid providers below and appears in the status tracker.
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Assistance Request</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Submitted Medical Requests Tracker -->
+              <div class="section-subblock">
+                <div class="card-head-row">
+                  <h3>Medical Assistance Requests &amp; Status</h3>
+                  <span class="badge badge-teal" id="medical-requests-badge">0</span>
+                </div>
+                <div id="medical-requests-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <!-- Matching Registered Donors & Assistance Providers -->
+            <aside class="side-col" aria-labelledby="donors-heading">
+              <div class="card">
+                <div class="card-head-row">
+                  <h3 id="donors-heading">Matching Donors &amp; Aid Providers</h3>
+                  <span class="badge badge-mint" id="donors-count-badge">0</span>
+                </div>
+                <p class="muted small">Filter registered blood donors, pharmacies, and medical welfare organizations by blood group and location.</p>
+
+                <div class="donor-filters">
+                  <div class="field">
+                    <label for="donor-type-filter">Provider Type</label>
+                    <select id="donor-type-filter">
+                      <option value="all">All Donors &amp; Providers</option>
+                      <option value="Blood Donor">Blood Donors</option>
+                      <option value="Medicine Provider">Medicine / Pharmacy Aid</option>
+                      <option value="Equipment Aid">Medical Equipment Aid</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="donor-blood-filter">Blood Group</label>
+                    <select id="donor-blood-filter">
+                      <option value="all">Any Blood Group</option>
+                      <option value="O-">O-</option>
+                      <option value="O+">O+</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="donor-loc-filter">Location</label>
+                    <select id="donor-loc-filter">
+                      <option value="all">All Locations</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="donors-list" class="stack-list"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANEL 3: COMMUNITY SUPPORT & VOLUNTEER ASSISTANCE -->
+        <section id="panel-community" class="tab-panel" role="tabpanel" aria-labelledby="tab-community" hidden>
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Feature 3 · Community Support &amp; Volunteer Assistance</p>
+              <h2>Practical Help &amp; Volunteer Dispatch</h2>
+              <p class="muted">Request hospital transport, medical supplies pickup, or elderly care. Volunteers can accept open tasks and update progress transparently.</p>
+            </div>
+          </div>
+
+          <div class="two-col-layout" id="community-layout">
+            <!-- Request Practical Help Form -->
+            <div class="primary-col role-only-patient" id="volunteer-form-col">
+              <div class="card" id="volunteer-request-card">
+                <h3>Request Practical Community Support</h3>
+                <p class="muted small">Connect with verified community volunteers for day-to-day healthcare support.</p>
+                <form id="volunteer-request-form" class="form-grid">
+                  <div class="field">
+                    <label for="vol-type">Support Needed <span class="req">*</span></label>
+                    <select id="vol-type" required>
+                      <option value="Hospital Transportation">Hospital Transportation</option>
+                      <option value="Medical Supplies Delivery">Medical Supplies Delivery</option>
+                      <option value="Elderly Care & Companion">Elderly Care &amp; Companion</option>
+                      <option value="Post-Discharge Home Help">Post-Discharge Home Help</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vol-location">Neighborhood / Location <span class="req">*</span></label>
+                    <select id="vol-location" required></select>
+                  </div>
+                  <div class="field">
+                    <label for="vol-when">Preferred Date &amp; Time <span class="req">*</span></label>
+                    <input id="vol-when" type="text" required placeholder="e.g., Tomorrow, 9:30 AM" />
+                  </div>
+                  <div class="field">
+                    <label for="vol-urgency">Priority <span class="req">*</span></label>
+                    <select id="vol-urgency" required>
+                      <option value="Standard">Standard</option>
+                      <option value="Urgent">Urgent</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vol-requester">Requester Name <span class="req">*</span></label>
+                    <input id="vol-requester" type="text" required placeholder="Full name" />
+                  </div>
+                  <div class="field">
+                    <label for="vol-contact">Contact Info <span class="req">*</span></label>
+                    <input id="vol-contact" type="text" required placeholder="Phone number" />
+                  </div>
+                  <div class="field field-full">
+                    <label for="vol-linked-booking">Link to Appointment (Optional)</label>
+                    <select id="vol-linked-booking">
+                      <option value="">None — General support request</option>
+                    </select>
+                  </div>
+                  <div class="field field-full">
+                    <label for="vol-details">Task Details &amp; Accessibility Needs <span class="req">*</span></label>
+                    <textarea id="vol-details" rows="2" required placeholder="e.g., Wheelchair-accessible ride from Westgate to Metro Heart Hospital; return trip around 12:30 PM."></textarea>
+                  </div>
+                  <div class="field field-full form-footer">
+                    <div class="what-next-mini">
+                      <strong>What happens next:</strong> Nearby volunteers see your request immediately. Once a volunteer accepts, you can follow status updates here.
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post Support Request</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Volunteer Action Board: Open, Active & Completed Assistance -->
+            <div class="primary-col">
+              <div class="card">
+                <div class="card-head-row">
+                  <div>
+                    <h3>Assistance Board (Open, Active &amp; Completed)</h3>
+                    <p class="muted small">Switch to <strong>Volunteer View</strong> above to accept tasks and update progress, or preview volunteer controls below.</p>
+                  </div>
+                  <div class="volunteer-identity" id="volunteer-identity-wrap">
+                    <label for="active-volunteer-name" class="sr-only">Active Volunteer Name</label>
+                    <select id="active-volunteer-name" title="Select active volunteer profile">
+                      <option value="Aarav Mehta (Verified Volunteer)">Aarav Mehta (Volunteer)</option>
+                      <option value="Elena Brooks (Community Driver)">Elena Brooks (Driver)</option>
+                      <option value="Sana Qureshi (Elder Care Aide)">Sana Qureshi (Elder Care)</option>
+                      <option value="Vikram Joshi (Emergency Responder)">Vikram Joshi (Responder)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="subtabs" role="tablist" aria-label="Volunteer assistance status filter">
+                  <button type="button" class="subtab is-active" data-vol-tab="all" role="tab" aria-selected="true">
+                    All (<span id="vol-count-all">0</span>)
+                  </button>
+                  <button type="button" class="subtab" data-vol-tab="open" role="tab" aria-selected="false">
+                    Open Requests (<span id="vol-count-open">0</span>)
+                  </button>
+                  <button type="button" class="subtab" data-vol-tab="active" role="tab" aria-selected="false">
+                    Active Assistance (<span id="vol-count-active">0</span>)
+                  </button>
+                  <button type="button" class="subtab" data-vol-tab="completed" role="tab" aria-selected="false">
+                    Completed (<span id="vol-count-completed">0</span>)
+                  </button>
+                </div>
+
+                <div id="volunteer-tasks-list" class="stack-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p><strong>CareBridge</strong> · Team X-Men · WebVerse '26 Track 03: Healthcare &amp; Human Welfare</p>
+          <p class="muted small">Sample hospital, doctor, donor, and volunteer records stored locally in your browser (localStorage) for demonstration.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Appointment Booking & Smart Reschedule Modal -->
   <div id="booking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title" hidden>
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <p class="eyebrow">Appointment Booking</p>
+          <p class="eyebrow" id="booking-modal-eyebrow">Appointment Booking</p>
           <h2 id="booking-modal-title">Book Healthcare Slot</h2>
         </div>
         <button type="button" class="modal-close" id="close-booking-modal" aria-label="Close booking dialog">✕</button>
       </div>
+
+      <!-- Smart Alternative Care Recommendation (shown in reschedule mode) -->
+      <div id="reschedule-recommendation" class="reschedule-recommendation" hidden></div>
+
       <div id="booking-service-summary" class="modal-summary"></div>
+
       <form id="booking-form" class="form-grid">
         <input type="hidden" id="booking-service-id" />
+        <input type="hidden" id="booking-reschedule-id" value="" />
+
+        <div class="field field-full" id="booking-service-select-wrap" hidden>
+          <label for="booking-replacement-service">Select Available Doctor / Facility <span class="req">*</span></label>
+          <select id="booking-replacement-service"></select>
+        </div>
+
         <div class="field field-full">
           <label for="booking-slot">Select Available Time Slot <span class="req">*</span></label>
           <select id="booking-slot" required></select>
@@ -506,7 +616,7 @@
           <label for="booking-reason">Visit Reason / Notes</label>
           <input id="booking-reason" type="text" placeholder="e.g., Follow-up checkup, blood pressure review" />
         </div>
-        <div class="field field-full">
+        <div class="field field-full" id="booking-connect-wrap">
           <fieldset class="connected-fieldset">
             <legend>Connect Additional Support (Optional)</legend>
             <label class="checkbox-row">
@@ -521,7 +631,7 @@
         </div>
         <div class="field field-full modal-actions">
           <button type="button" class="btn btn-outline" id="cancel-booking-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Confirm Appointment</button>
+          <button type="submit" class="btn btn-primary" id="booking-submit-btn">Confirm Appointment</button>
         </div>
       </form>
     </div>
@@ -529,13 +639,6 @@
 
   <!-- Confirmation / Receipt Toast & Banner -->
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p><strong>CareBridge</strong> · WebVerse'26 Track 03: Healthcare &amp; Human Welfare</p>
-      <p class="muted small">Sample hospital, doctor, donor, and volunteer records stored locally in your browser (`localStorage`) for demonstration.</p>
-    </div>
-  </footer>
 
   <script src="db.js"></script>
   <script src="app.js"></script>

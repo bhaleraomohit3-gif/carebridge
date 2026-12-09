@@ -1,9 +1,10 @@
 /**
  * CareBridge Client-Side Database Layer (localStorage-backed)
  * Provides seed records and CRUD operations for:
- * 1. Healthcare Services & Appointment Bookings
+ * 1. Healthcare Services & Appointment Bookings (with unavailability & smart rescheduling)
  * 2. Medical Assistance & Blood Requests + Registered Donors/Providers
  * 3. Community Support & Volunteer Assistance Tasks
+ * 4. Wakanda Medical Response System Incident & Resolution Log
  */
 (function (global) {
   "use strict";
@@ -23,6 +24,7 @@
       fee: "Subsidized ($15 / Free with Welfare Card)",
       languages: ["English", "Hindi"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 2:30 PM", "Today · 4:00 PM", "Tomorrow · 10:00 AM", "Tomorrow · 11:30 AM"]
     },
     {
@@ -37,6 +39,7 @@
       fee: "Free Community Consultation",
       languages: ["English", "Spanish"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 1:15 PM", "Today · 3:45 PM", "Tomorrow · 9:30 AM"]
     },
     {
@@ -51,6 +54,7 @@
       fee: "Public Welfare Supported",
       languages: ["English", "Tamil", "Hindi"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 3:00 PM", "Today · 5:30 PM", "Tomorrow · 8:30 AM"]
     },
     {
@@ -65,6 +69,7 @@
       fee: "Standard ($10 Sliding Scale)",
       languages: ["English", "Arabic"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 2:00 PM", "Tomorrow · 10:30 AM", "Tomorrow · 1:00 PM"]
     },
     {
@@ -79,6 +84,7 @@
       fee: "Free for Seniors (60+)",
       languages: ["English", "Bengali"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 4:15 PM", "Tomorrow · 9:00 AM", "Tomorrow · 11:00 AM"]
     },
     {
@@ -93,6 +99,7 @@
       fee: "Subsidized ($12)",
       languages: ["English", "Marathi", "Hindi"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 3:30 PM", "Tomorrow · 12:00 PM", "Tomorrow · 3:00 PM"]
     },
     {
@@ -107,6 +114,7 @@
       fee: "Free Maternal Care",
       languages: ["English", "Hindi"],
       verified: true,
+      unavailable: false,
       slots: ["Tomorrow · 9:45 AM", "Tomorrow · 2:15 PM"]
     },
     {
@@ -114,14 +122,30 @@
       type: "Hospital",
       name: "Metro Heart & General Hospital",
       facility: "Outpatient & Diagnostic Wing",
-      specialization: "General Medicine",
+      specialization: "Cardiology",
       location: "Downtown",
       address: "42 Civic Center Ave, Downtown",
       hours: "Open 24 Hours",
       fee: "Standard & Insurance Accepted",
       languages: ["English", "Hindi"],
       verified: true,
+      unavailable: false,
       slots: ["Today · 5:00 PM", "Tomorrow · 9:00 AM", "Tomorrow · 4:00 PM"]
+    },
+    {
+      id: "srv-9",
+      type: "Doctor",
+      name: "Dr. Vikram Sen",
+      facility: "Eastview Cardiac & Community Wing",
+      specialization: "Cardiology",
+      location: "Eastview",
+      address: "512 Eastview Blvd, Eastview",
+      hours: "Mon–Sat · 10:00 AM – 6:00 PM",
+      fee: "Subsidized ($15)",
+      languages: ["English", "Bengali", "Hindi"],
+      verified: true,
+      unavailable: false,
+      slots: ["Today · 4:30 PM", "Tomorrow · 10:15 AM", "Tomorrow · 2:00 PM"]
     }
   ];
 
@@ -221,6 +245,7 @@
       patientPhone: "+91 98204 11223",
       reason: "Routine blood pressure & ECG review",
       status: "Confirmed",
+      notified: false,
       createdAt: "2026-12-09T08:15:00"
     },
     {
@@ -235,6 +260,7 @@
       patientPhone: "+91 98190 77812",
       reason: "Mobility checkup & prescription renewal",
       status: "Pending Confirmation",
+      notified: false,
       createdAt: "2026-12-09T09:10:00"
     }
   ];
@@ -320,14 +346,35 @@
     }
   ];
 
+  const VOLUNTEER_ROSTER = [
+    "Aarav Mehta (Verified Volunteer)",
+    "Elena Brooks (Community Driver)",
+    "Sana Qureshi (Elder Care Aide)",
+    "Vikram Joshi (Emergency Responder)"
+  ];
+
   function createInitialState() {
     return {
       services: JSON.parse(JSON.stringify(SEED_SERVICES)),
       donors: JSON.parse(JSON.stringify(SEED_DONORS)),
       bookings: JSON.parse(JSON.stringify(SEED_BOOKINGS)),
       medicalRequests: JSON.parse(JSON.stringify(SEED_MEDICAL_REQUESTS)),
-      volunteerTasks: JSON.parse(JSON.stringify(SEED_VOLUNTEER_TASKS))
+      volunteerTasks: JSON.parse(JSON.stringify(SEED_VOLUNTEER_TASKS)),
+      responseLog: []
     };
+  }
+
+  function normalizeState(parsed) {
+    if (!parsed || !Array.isArray(parsed.services)) {
+      return null;
+    }
+    parsed.services.forEach(function (s) {
+      if (typeof s.unavailable !== "boolean") s.unavailable = false;
+    });
+    if (!Array.isArray(parsed.responseLog)) {
+      parsed.responseLog = [];
+    }
+    return parsed;
   }
 
   function loadState() {
@@ -338,8 +385,8 @@
         saveState(fresh);
         return fresh;
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.services)) {
+      const parsed = normalizeState(JSON.parse(raw));
+      if (!parsed) {
         const fresh = createInitialState();
         saveState(fresh);
         return fresh;
@@ -358,6 +405,21 @@
     }
   }
 
+  function appendLog(state, level, message) {
+    if (!Array.isArray(state.responseLog)) {
+      state.responseLog = [];
+    }
+    state.responseLog.unshift({
+      id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      level: level, // "critical" | "warning" | "resolved" | "info"
+      message: message,
+      timestamp: new Date().toISOString()
+    });
+    if (state.responseLog.length > 25) {
+      state.responseLog = state.responseLog.slice(0, 25);
+    }
+  }
+
   function nextId(prefix, list) {
     const nums = list
       .map(function (item) {
@@ -372,6 +434,10 @@
   const DB = {
     getState: function () {
       return loadState();
+    },
+
+    getVolunteerRoster: function () {
+      return VOLUNTEER_ROSTER.slice();
     },
 
     reset: function () {
@@ -401,6 +467,9 @@
       if (!service) {
         throw new Error("Selected healthcare service not found.");
       }
+      if (service.unavailable) {
+        throw new Error("This healthcare professional is currently marked unavailable.");
+      }
 
       const booking = {
         id: nextId("BK", state.bookings),
@@ -414,6 +483,7 @@
         patientPhone: payload.patientPhone.trim(),
         reason: (payload.reason || "General consultation").trim(),
         status: "Confirmed",
+        notified: false,
         createdAt: new Date().toISOString()
       };
 
@@ -442,6 +512,7 @@
         state.volunteerTasks.unshift(linkedVolunteerTask);
       }
 
+      appendLog(state, "info", "BOOKING CONFIRMED: " + booking.id + " for " + booking.patientName + " with " + booking.serviceName + " (" + booking.slot + ").");
       saveState(state);
       return { booking: booking, linkedVolunteerTask: linkedVolunteerTask };
     },
@@ -451,8 +522,112 @@
       const booking = state.bookings.find(function (b) { return b.id === bookingId; });
       if (!booking) return null;
       booking.status = status;
+      appendLog(state, "info", "BOOKING UPDATED: " + booking.id + " status set to " + status + ".");
       saveState(state);
       return booking;
+    },
+
+    /**
+     * Marks a service unavailable or restores its availability.
+     * When marked unavailable, automatically disrupts active bookings for that serviceId.
+     */
+    setServiceAvailability: function (serviceId, isUnavailable) {
+      const state = loadState();
+      const service = state.services.find(function (s) { return s.id === serviceId; });
+      if (!service) return null;
+
+      service.unavailable = Boolean(isUnavailable);
+      const affectedBookings = [];
+
+      if (service.unavailable) {
+        state.bookings.forEach(function (b) {
+          if (b.serviceId === service.id && (b.status === "Confirmed" || b.status === "Pending Confirmation")) {
+            b.status = "Disrupted (Doctor Unavailable)";
+            b.notified = false;
+            affectedBookings.push(b);
+          }
+        });
+        appendLog(
+          state,
+          "critical",
+          "UNAVAILABLE: " + service.name + " marked unavailable. " +
+            affectedBookings.length + " active appointment(s) flagged as Disrupted."
+        );
+      } else {
+        appendLog(state, "resolved", "RESTORED: " + service.name + " (" + service.specialization + ") restored to active duty.");
+      }
+
+      saveState(state);
+      return { service: service, affectedBookings: affectedBookings };
+    },
+
+    /**
+     * Replaces an existing disrupted booking in place with a new available service & slot.
+     * Does NOT retain the old disrupted booking as a duplicate record.
+     */
+    rescheduleBooking: function (bookingId, payload) {
+      const state = loadState();
+      const booking = state.bookings.find(function (b) { return b.id === bookingId; });
+      const newService = state.services.find(function (s) { return s.id === payload.serviceId; });
+      if (!booking || !newService) {
+        throw new Error("Unable to locate booking or replacement healthcare service.");
+      }
+      if (newService.unavailable) {
+        throw new Error("Replacement service is currently unavailable.");
+      }
+      if (!newService.slots.includes(payload.slot)) {
+        throw new Error("Selected time slot is no longer available.");
+      }
+
+      const previousDoctor = booking.serviceName;
+      const previousSlot = booking.slot;
+
+      // Consume the newly selected slot
+      newService.slots = newService.slots.filter(function (sl) { return sl !== payload.slot; });
+
+      // Replace existing booking fields in place
+      booking.serviceId = newService.id;
+      booking.serviceName = newService.name;
+      booking.facility = newService.facility;
+      booking.specialization = newService.specialization;
+      booking.location = newService.location;
+      booking.slot = payload.slot;
+      if (payload.patientName) booking.patientName = payload.patientName.trim();
+      if (payload.patientPhone) booking.patientPhone = payload.patientPhone.trim();
+      if (payload.reason !== undefined && payload.reason.trim()) {
+        booking.reason = payload.reason.trim();
+      }
+      booking.status = "Confirmed";
+      booking.notified = false;
+
+      appendLog(
+        state,
+        "resolved",
+        "RESCHEDULED: " + booking.id + " (" + booking.patientName + ") moved from " +
+          previousDoctor + " (" + previousSlot + ") to " + newService.name + " (" + newService.slot + ")."
+      );
+
+      saveState(state);
+      return booking;
+    },
+
+    /**
+     * Marks all disrupted bookings as notified and records dispatch in Response Log.
+     */
+    notifyDisruptedPatients: function () {
+      const state = loadState();
+      const disrupted = state.bookings.filter(function (b) {
+        return b.status === "Disrupted (Doctor Unavailable)";
+      });
+      disrupted.forEach(function (b) {
+        b.notified = true;
+      });
+      if (disrupted.length) {
+        const names = disrupted.map(function (b) { return b.patientName + " (" + b.id + ")"; }).join(", ");
+        appendLog(state, "warning", "ALERT DISPATCHED: Simulated SMS & in-app reschedule alerts sent to " + disrupted.length + " patient(s): " + names + ".");
+        saveState(state);
+      }
+      return disrupted;
     },
 
     createMedicalRequest: function (payload) {
@@ -473,6 +648,11 @@
         createdAt: new Date().toISOString()
       };
       state.medicalRequests.unshift(request);
+      appendLog(
+        state,
+        request.urgency === "Critical" ? "critical" : "info",
+        "MEDICAL REQUEST: " + request.id + " (" + request.item + ", " + request.urgency + ") submitted in " + request.location + "."
+      );
       saveState(state);
       return request;
     },
@@ -485,6 +665,7 @@
       if (req.status === "Submitted") {
         req.status = "Matched with Donor";
       }
+      appendLog(state, "info", "DONOR MATCHED: " + req.id + " paired with " + providerName + ".");
       saveState(state);
       return req;
     },
@@ -497,6 +678,11 @@
       if (providerName) {
         req.matchedProviderName = providerName;
       }
+      appendLog(
+        state,
+        status === "Fulfilled" ? "resolved" : "info",
+        "MEDICAL AID " + status.toUpperCase() + ": " + req.id + " (" + req.item + ")."
+      );
       saveState(state);
       return req;
     },
@@ -519,6 +705,7 @@
         createdAt: new Date().toISOString()
       };
       state.volunteerTasks.unshift(task);
+      appendLog(state, task.urgency === "Urgent" ? "warning" : "info", "VOLUNTEER REQUEST: " + task.id + " (" + task.supportType + ") posted for " + task.location + ".");
       saveState(state);
       return task;
     },
@@ -530,6 +717,7 @@
       task.status = "Accepted";
       task.volunteerName = volunteerName;
       task.progressNote = "Task accepted by " + volunteerName + ". Coordinating schedule.";
+      appendLog(state, "info", "TASK ACCEPTED: " + task.id + " assigned to " + volunteerName + ".");
       saveState(state);
       return task;
     },
@@ -546,6 +734,7 @@
       } else if (status === "Completed") {
         task.progressNote = "Assistance completed and verified.";
       }
+      appendLog(state, status === "Completed" ? "resolved" : "info", "VOLUNTEER " + status.toUpperCase() + ": " + task.id + " (" + task.supportType + ").");
       saveState(state);
       return task;
     }

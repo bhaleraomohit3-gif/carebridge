@@ -1,39 +1,45 @@
 /* =========================================================
-   CareBridge — Doomsday Tactical Theme
-   Dark steel + apocalypse crimson + mutant gold
+   CareBridge — Doomsday Green & Black Tactical Theme
+   Obsidian black + armored steel + Doom emerald green
    ========================================================= */
 :root {
-  --bg: #07080c;
-  --surface: #12141b;
-  --surface-alt: #1a1d27;
-  --surface-soft: #0d0f15;
-  --ink: #f2f3f7;
-  --muted: #a6acbb;
-  --border: #2a2e3c;
-  --border-strong: #454b5f;
+  --bg: #050706;
+  --surface: #0d1310;
+  --surface-alt: #141e19;
+  --surface-soft: #090e0b;
+  --ink: #edf7f2;
+  --muted: #93ada0;
+  --border: #1e3127;
+  --border-strong: #2f4d3d;
 
-  --sidebar-bg: #050608;
-  --sidebar-hover: #14161e;
-  --sidebar-active: #1c1114;
-  --sidebar-muted: #8b91a1;
+  --sidebar-bg: #030504;
+  --sidebar-hover: #0e1712;
+  --sidebar-active: #0c2217;
+  --sidebar-muted: #7f998c;
 
-  --gold: #fbbf24;
-  --gold-dim: #b88a10;
+  --doom: #10b981;
+  --doom-bright: #22c55e;
+  --doom-dark: #065f46;
+  --doom-deep: #042f23;
+
+  --gold: #34d399;
+  --gold-dim: #059669;
   --red: #ef2b3a;
   --red-dark: #b3121f;
   --red-deep: #5c0a12;
-  --blue: #4f8cff;
-  --emerald: #19d98b;
-  --violet: #b078ff;
+  --blue: #38bdf8;
+  --emerald: #22c55e;
+  --violet: #a78bfa;
   --amber: #f59e0b;
 
+  --glow-doom: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 22px rgba(16, 185, 129, 0.18);
   --glow-red: 0 0 0 1px rgba(239, 43, 58, 0.45), 0 0 22px rgba(239, 43, 58, 0.18);
-  --glow-gold: 0 0 0 1px rgba(251, 191, 36, 0.4), 0 0 18px rgba(251, 191, 36, 0.12);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --glow-gold: 0 0 0 1px rgba(52, 211, 153, 0.4), 0 0 18px rgba(52, 211, 153, 0.14);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.65);
   --radius: 14px;
   --radius-sm: 9px;
-  --focus-ring: 0 0 0 2px #07080c, 0 0 0 4px #fbbf24;
+  --focus-ring: 0 0 0 2px #050706, 0 0 0 4px #22c55e;
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
   --font-head: "Bahnschrift", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
 }
@@ -134,8 +140,8 @@ textarea,
   color: #e5e7eb;
   font-size: 0.83rem;
   padding: 8px 20px;
-  border-bottom: 2px solid var(--red-dark);
-  border-top: 2px solid var(--gold);
+  border-bottom: 2px solid var(--doom-dark);
+  border-top: 2px solid var(--doom);
 }
 
 .disclaimer-inner {
@@ -182,7 +188,7 @@ textarea,
 /* Left Sidebar */
 .sidebar {
   background:
-    linear-gradient(180deg, rgba(239, 43, 58, 0.1) 0%, rgba(0, 0, 0, 0) 38%),
+    linear-gradient(180deg, rgba(16, 185, 129, 0.11) 0%, rgba(0, 0, 0, 0) 40%),
     var(--sidebar-bg);
   color: var(--ink);
   padding: 20px 14px;
@@ -193,8 +199,8 @@ textarea,
   position: sticky;
   top: 0;
   height: 100vh;
-  border-right: 1px solid var(--red-dark);
-  box-shadow: 4px 0 24px rgba(239, 43, 58, 0.1);
+  border-right: 1px solid var(--doom-dark);
+  box-shadow: 4px 0 24px rgba(16, 185, 129, 0.1);
 }
 
 .sidebar-top {
@@ -215,12 +221,12 @@ textarea,
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: linear-gradient(145deg, var(--red) 0%, var(--red-deep) 100%);
-  color: var(--gold);
+  background: linear-gradient(145deg, var(--doom) 0%, var(--doom-deep) 100%);
+  color: #ecfdf5;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: var(--glow-red);
+  box-shadow: var(--glow-doom);
   clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
 }
 
@@ -295,8 +301,8 @@ textarea,
 .nav-tab.is-active {
   background: var(--sidebar-active);
   color: #fff;
-  border-color: var(--red-dark);
-  box-shadow: inset 3px 0 0 var(--red), 0 0 18px rgba(239, 43, 58, 0.14);
+  border-color: var(--doom-dark);
+  box-shadow: inset 3px 0 0 var(--doom-bright), 0 0 18px rgba(16, 185, 129, 0.16);
 }
 
 .nav-tab.is-active .nav-icon {
@@ -322,8 +328,8 @@ textarea,
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  background: rgba(239, 43, 58, 0.07);
-  border: 1px solid var(--red-deep);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid var(--doom-deep);
   border-radius: 8px;
   font-size: 0.75rem;
   color: var(--sidebar-muted);
@@ -351,10 +357,10 @@ textarea,
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(900px 420px at 88% -6%, rgba(239, 43, 58, 0.13), transparent 62%),
-    radial-gradient(700px 360px at 6% 100%, rgba(251, 191, 36, 0.05), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 44px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 44px),
+    radial-gradient(900px 420px at 88% -6%, rgba(16, 185, 129, 0.13), transparent 62%),
+    radial-gradient(700px 360px at 6% 100%, rgba(34, 197, 94, 0.06), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(34, 197, 94, 0.025) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(34, 197, 94, 0.025) 0 1px, transparent 1px 44px),
     var(--bg);
 }
 
@@ -414,9 +420,9 @@ textarea,
 }
 
 .role-btn.is-active {
-  background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
-  color: #fff;
-  box-shadow: 0 0 14px rgba(239, 43, 58, 0.4);
+  background: linear-gradient(180deg, var(--doom) 0%, var(--doom-dark) 100%);
+  color: #03150e;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
 }
 
 .role-dot {
@@ -537,7 +543,7 @@ textarea,
 }
 
 .eyebrow-violet {
-  color: var(--red);
+  color: var(--doom-bright);
 }
 
 h1, h2, h3, h4 {
@@ -613,13 +619,13 @@ h4 {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
-  color: #fff;
-  border-color: #ff5a66;
+  background: linear-gradient(180deg, var(--doom) 0%, var(--doom-dark) 100%);
+  color: #03150e;
+  border-color: #34d399;
 }
 
 .btn-primary:hover {
-  box-shadow: 0 0 18px rgba(239, 43, 58, 0.55);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
 }
 
 .btn-secondary {
@@ -695,8 +701,8 @@ h4 {
   left: -1px;
   width: 26px;
   height: 26px;
-  border-top: 2px solid var(--red);
-  border-left: 2px solid var(--red);
+  border-top: 2px solid var(--doom-bright);
+  border-left: 2px solid var(--doom-bright);
   border-top-left-radius: var(--radius);
   pointer-events: none;
 }
@@ -704,14 +710,14 @@ h4 {
 /* ---------------- WAKANDA / DOOMSDAY COMMAND PANEL ---------------- */
 .wakanda-panel {
   background:
-    linear-gradient(180deg, rgba(239, 43, 58, 0.08), transparent 40%),
+    linear-gradient(180deg, rgba(16, 185, 129, 0.08), transparent 40%),
     var(--surface);
-  border: 1px solid var(--red-dark);
-  border-top: 3px solid var(--red);
+  border: 1px solid var(--doom-dark);
+  border-top: 3px solid var(--doom-bright);
   border-radius: var(--radius);
   padding: 20px 22px;
   margin-bottom: 22px;
-  box-shadow: var(--shadow-md), var(--glow-red);
+  box-shadow: var(--shadow-md), var(--glow-doom);
 }
 
 .wakanda-panel.is-critical {
@@ -939,7 +945,7 @@ h4 {
 /* Hero Card */
 .hero-card {
   background:
-    linear-gradient(120deg, rgba(239, 43, 58, 0.12) 0%, transparent 55%),
+    linear-gradient(120deg, rgba(16, 185, 129, 0.12) 0%, transparent 55%),
     var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1107,7 +1113,7 @@ h4 {
   place-items: center;
   font-size: 1.4rem;
   font-weight: 800;
-  color: var(--red);
+  color: var(--doom-bright);
 }
 
 /* Filters */
@@ -1157,10 +1163,10 @@ h4 {
 }
 
 .pill.is-active {
-  background: var(--red);
-  color: #fff;
-  border-color: #ff5a66;
-  box-shadow: 0 0 14px rgba(239, 43, 58, 0.4);
+  background: var(--doom);
+  color: #03150e;
+  border-color: #34d399;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
 }
 
 /* Forms */
@@ -1533,9 +1539,9 @@ input[type="checkbox"] {
 }
 
 .subtab.is-active {
-  background: var(--red);
-  color: #fff;
-  border-color: #ff5a66;
+  background: var(--doom);
+  color: #03150e;
+  border-color: #34d399;
 }
 
 .volunteer-identity select {
@@ -1592,11 +1598,11 @@ input[type="checkbox"] {
   max-height: 92vh;
   overflow-y: auto;
   background: var(--surface);
-  border: 1px solid var(--red-dark);
-  border-top: 3px solid var(--red);
+  border: 1px solid var(--doom-dark);
+  border-top: 3px solid var(--doom-bright);
   border-radius: var(--radius);
   padding: 18px 22px;
-  box-shadow: var(--shadow-md), var(--glow-red);
+  box-shadow: var(--shadow-md), var(--glow-doom);
 }
 
 .modal-card .form-grid {

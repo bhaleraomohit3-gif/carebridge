@@ -10,10 +10,13 @@
   const regex = /\b(Downtown|Eastview|Northside|Riverdale|Westgate)\b/g;
 
   function relabelLocations(root = document.body) {
+    if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
+      regex.lastIndex = 0;
       if (regex.test(node.nodeValue)) {
+        regex.lastIndex = 0;
         node.nodeValue = node.nodeValue.replace(regex, (m) => LOC_MAP[m] || m);
       }
     }

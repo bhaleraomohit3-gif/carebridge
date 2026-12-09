@@ -842,7 +842,12 @@
       return;
     }
 
-    const openMedRequests = state.medicalRequests.filter(function (r) { return r.status !== "Fulfilled"; });
+    const submittedRequests = state.medicalRequests.filter(function (r) { return r.status === "Submitted"; });
+    const categoryMap = {
+      "Blood Donor": "Blood",
+      "Medicine Provider": "Medicines",
+      "Equipment Aid": "Medical Equipment"
+    };
 
     listEl.innerHTML = filtered.map(function (d) {
       const isExact = bloodFilter !== "all" && d.bloodGroup === bloodFilter;
@@ -851,8 +856,11 @@
         ? '<span class="badge ' + (isExact ? "badge-crimson" : "badge-teal") + '">Blood: ' + escapeHtml(d.bloodGroup) + (isCompat ? " (Compatible)" : "") + "</span>"
         : '<span class="badge badge-blue">' + escapeHtml(d.providerType) + "</span>";
 
-      const quickMatchBtn = openMedRequests.length
-        ? '<button type="button" class="btn btn-outline btn-sm" data-match-donor="' + escapeHtml(d.name + (d.bloodGroup !== "N/A" ? " (" + d.bloodGroup + ")" : "")) + '" data-target-req="' + escapeHtml(openMedRequests[0].id) + '">Match to ' + escapeHtml(openMedRequests[0].id) + "</button>"
+      const targetCategory = categoryMap[d.providerType];
+      const targetReq = submittedRequests.find(function (r) { return r.category === targetCategory; }) || null;
+
+      const quickMatchBtn = targetReq
+        ? '<button type="button" class="btn btn-outline btn-sm" data-match-donor="' + escapeHtml(d.name + (d.bloodGroup !== "N/A" ? " (" + d.bloodGroup + ")" : "")) + '" data-target-req="' + escapeHtml(targetReq.id) + '">Match to ' + escapeHtml(targetReq.id) + "</button>"
         : "";
 
       return '<article class="record-card">' +
@@ -902,7 +910,7 @@
               : "") +
           "</div>"
         : '<div class="record-actions">' +
-            '<button type="button" class="btn btn-outline btn-sm" data-filter-matching-donors="' + escapeHtml(r.bloodGroup) + '" data-filter-matching-loc="' + escapeHtml(r.location) + '">Show Matching Donors/Providers</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-filter-matching-donors="' + escapeHtml(r.bloodGroup) + '" data-filter-matching-loc="' + escapeHtml(r.location) + '" data-filter-matching-category="' + escapeHtml(r.category) + '">Show Matching Donors/Providers</button>' +
           "</div>";
 
       return '<article class="record-card">' +
@@ -1137,27 +1145,62 @@
       });
     });
 
+    document.getElementById("reset-donor-filters")?.addEventListener("click", function () {
+      document.getElementById("donor-type-filter").value = "all";
+      document.getElementById("donor-blood-filter").value = "all";
+      document.getElementById("donor-loc-filter").value = "all";
+      renderDonors(DB.getState());
+    });
+
     // Medical request form category toggle & smart matching
     const medCategory = document.getElementById("med-category");
     const bloodWrap = document.getElementById("med-blood-group-wrap");
     const medBloodSel = document.getElementById("med-blood-group");
     const medLocSel = document.getElementById("med-location");
 
+    function applyDonorFilterForRequest(category, bloodGroup, location) {
+      const typeEl = document.getElementById("donor-type-filter");
+      const bloodEl = document.getElementById("donor-blood-filter");
+      const locEl = document.getElementById("donor-loc-filter");
+      if (!typeEl || !bloodEl || !locEl) return false;
+
+      if (category === "Blood") {
+        typeEl.value = "Blood Donor";
+        bloodEl.value = bloodGroup && bloodGroup !== "N/A" ? bloodGroup : "all";
+      } else {
+        bloodEl.value = "all";
+        typeEl.value = category === "Medicines" ? "Medicine Provider" : "Equipment Aid";
+      }
+
+      locEl.value = location || "all";
+
+      // If no exact local match exists, widen location to "all" so compatible matches are still visible
+      const state = DB.getState();
+      const localMatches = state.donors.filter(function (d) {
+        if (typeEl.value !== "all" && d.providerType !== typeEl.value) return false;
+        if (locEl.value !== "all" && d.location !== locEl.value) return false;
+        if (bloodEl.value !== "all") {
+          if (d.providerType !== "Blood Donor") return false;
+          const compat = BLOOD_COMPATIBILITY[d.bloodGroup] || [d.bloodGroup];
+          if (!compat.includes(bloodEl.value) && d.bloodGroup !== bloodEl.value) return false;
+        }
+        return true;
+      });
+
+      if (!localMatches.length && locEl.value !== "all") {
+        locEl.value = "all";
+        return true;
+      }
+      return false;
+    }
+
     function syncDonorMatchingFromForm() {
       if (!medCategory) return;
       const cat = medCategory.value;
-      if (cat === "Blood") {
-        bloodWrap.style.display = "";
-        document.getElementById("donor-type-filter").value = "Blood Donor";
-        document.getElementById("donor-blood-filter").value = medBloodSel.value;
-      } else {
-        bloodWrap.style.display = "none";
-        document.getElementById("donor-blood-filter").value = "all";
-        document.getElementById("donor-type-filter").value = cat === "Medicines" ? "Medicine Provider" : "Equipment Aid";
+      if (bloodWrap) {
+        bloodWrap.style.display = cat === "Blood" ? "" : "none";
       }
-      if (medLocSel && medLocSel.value) {
-        document.getElementById("donor-loc-filter").value = medLocSel.value;
-      }
+      applyDonorFilterForRequest(cat, medBloodSel ? medBloodSel.value : "all", medLocSel ? medLocSel.value : "all");
       renderDonors(DB.getState());
     }
 
@@ -1274,7 +1317,8 @@
       });
 
       e.target.reset();
-      syncDonorMatchingFromForm();
+      if (bloodWrap) bloodWrap.style.display = "";
+      applyDonorFilterForRequest(created.category, created.bloodGroup, created.location);
       renderAll();
       showToast("Medical Request Submitted", created.id + " (" + created.item + ") is now live and matched against nearby donors/providers.");
     });
@@ -1400,11 +1444,13 @@
       if (filterDonorsBtn) {
         const bg = filterDonorsBtn.dataset.filterMatchingDonors;
         const loc = filterDonorsBtn.dataset.filterMatchingLoc;
-        document.getElementById("donor-type-filter").value = bg === "N/A" ? "all" : "Blood Donor";
-        document.getElementById("donor-blood-filter").value = bg === "N/A" ? "all" : bg;
-        document.getElementById("donor-loc-filter").value = loc || "all";
+        const cat = filterDonorsBtn.dataset.filterMatchingCategory || (bg === "N/A" ? "Medicines" : "Blood");
+        const widened = applyDonorFilterForRequest(cat, bg, loc);
         renderDonors(DB.getState());
-        showToast("Filtered Matching Providers", "Showing registered matches for " + (bg === "N/A" ? "medical aid" : bg) + " in " + loc + ".");
+        showToast(
+          "Filtered Matching Providers",
+          "Showing registered matches for " + (cat === "Blood" ? bg : cat) + (widened ? " across all areas" : " in " + loc) + "."
+        );
         return;
       }
 

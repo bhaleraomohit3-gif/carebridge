@@ -1854,3 +1854,19 @@ input[type="checkbox"] {
     transition: none !important;
   }
 }
+
+/* Fix native <select> dropdown hover/checked contrast in dark tactical theme */
+select,
+#booking-modal select {
+  color-scheme: dark;
+  background-color: #111827 !important;
+  color: #F9FAFB !important;
+}
+
+select option,
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: #111827 !important;
+  color: #F9FAFB !important;
+}

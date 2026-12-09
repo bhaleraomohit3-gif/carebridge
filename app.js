@@ -96,7 +96,7 @@
 
     if (role === "volunteer" && uiState.activeTab !== "community") {
       setActiveTab("community");
-    } else if (role === "provider" && uiState.activeTab === "community") {
+    } else if (role === "provider" && uiState.activeTab !== "services" && uiState.activeTab !== "medical") {
       setActiveTab("services");
     }
 
@@ -520,6 +520,7 @@
     }
 
     const isProvider = uiState.role === "provider";
+    const isPatient = uiState.role === "patient";
 
     listEl.innerHTML = filtered.map(function (s) {
       const isUnavailable = Boolean(s.unavailable);
@@ -527,6 +528,9 @@
         ? '<span class="badge badge-crimson">Bookings paused — Doctor currently unavailable</span>'
         : (s.slots.length
             ? s.slots.map(function (sl) {
+                if (!isPatient) {
+                  return '<span class="badge badge-neutral">' + escapeHtml(sl) + "</span>";
+                }
                 return '<button type="button" class="slot-chip" data-book-service="' + escapeHtml(s.id) + '" data-book-slot="' + escapeHtml(sl) + '">' + escapeHtml(sl) + "</button>";
               }).join("")
             : '<span class="muted small">All slots booked today.</span>');
@@ -541,7 +545,7 @@
             : '<button type="button" class="btn btn-crimson btn-sm" data-toggle-unavailable="true" data-service-id="' + escapeHtml(s.id) + '">Mark Doctor Unavailable</button>')
         : "";
 
-      const bookActionBtn = (!isUnavailable && s.slots.length)
+      const bookActionBtn = (isPatient && !isUnavailable && s.slots.length)
         ? '<button type="button" class="btn btn-primary btn-sm" data-book-service="' + escapeHtml(s.id) + '">Book Appointment</button>'
         : "";
 
@@ -603,9 +607,11 @@
 
       let actionsHtml = "";
       if (isDisrupted) {
-        actionsHtml = '<div class="record-actions">' +
-          '<button type="button" class="btn btn-crimson btn-sm" data-reschedule-booking="' + escapeHtml(b.id) + '">Reschedule Appointment</button>' +
-        "</div>";
+        actionsHtml = uiState.role === "patient"
+          ? '<div class="record-actions">' +
+              '<button type="button" class="btn btn-crimson btn-sm" data-reschedule-booking="' + escapeHtml(b.id) + '">Reschedule Appointment</button>' +
+            "</div>"
+          : '<div class="record-actions"><span class="badge badge-amber">Awaiting Patient Reschedule</span></div>';
       } else if (isProvider) {
         actionsHtml = '<div class="record-actions">' +
           (b.status !== "Confirmed" && b.status !== "Completed"
@@ -615,7 +621,7 @@
             ? '<button type="button" class="btn btn-outline btn-sm" data-booking-status="Completed" data-booking-id="' + escapeHtml(b.id) + '">Mark Completed</button>'
             : "") +
         "</div>";
-      } else {
+      } else if (uiState.role === "patient") {
         actionsHtml = '<div class="record-actions">' +
           '<button type="button" class="btn btn-outline btn-sm" data-link-medical="' + escapeHtml(b.id) + '">+ Request Blood/Meds</button>' +
           '<button type="button" class="btn btn-outline btn-sm" data-link-volunteer="' + escapeHtml(b.id) + '">+ Request Ride</button>' +

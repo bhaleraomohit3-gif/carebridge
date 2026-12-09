@@ -1,5 +1,5 @@
 /**
- * CareBridge Main Application Controller (Team X-Men · WebVerse '26 Track 03)
+ * CareBridge Main Application Controller
  * Connects:
  * 1. Healthcare Services & Appointment Booking (plus Doctor Unavailability & Smart Rescheduling)
  * 2. Medical Assistance & Blood Requests

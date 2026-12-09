@@ -1,6 +1,6 @@
 # CareBridge — Healthcare & Human Welfare Coordination Platform
 
-Built for **WebVerse'26 · Track 03: Healthcare & Human Welfare**.
+A healthcare & human welfare coordination web app.
 
 ## Features Implemented
 1. **Healthcare Services & Appointment Booking**

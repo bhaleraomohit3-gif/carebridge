@@ -647,25 +647,69 @@
     }).join("");
   }
 
+  // Services that can currently take bookings (available with at least one open slot)
+  function getBookableServices(state, excludeServiceId) {
+    return state.services.filter(function (s) {
+      return !s.unavailable && s.slots.length > 0 && s.id !== excludeServiceId;
+    });
+  }
+
+  // Fills the doctor <select> as: Name — Facility (Location), value = service id
+  function populateDoctorSelect(services, selectedId) {
+    const sel = document.getElementById("booking-replacement-service");
+    if (!sel) return null;
+    sel.innerHTML = services.map(function (s) {
+      return '<option value="' + escapeHtml(s.id) + '">' +
+        escapeHtml(s.name + " — " + s.facility + " (" + s.location + ")") +
+        "</option>";
+    }).join("");
+    if (selectedId && services.some(function (s) { return s.id === selectedId; })) {
+      sel.value = selectedId;
+    }
+    document.getElementById("booking-service-id").value = sel.value;
+    return sel;
+  }
+
+  // Updates the modal header + summary to reflect the currently selected doctor
+  function updateBookingModalSummary(service) {
+    if (!service) return;
+    const rescheduleId = document.getElementById("booking-reschedule-id").value;
+    const summaryEl = document.getElementById("booking-service-summary");
+    const details =
+      "<strong>" + escapeHtml(service.name) + "</strong> · " + escapeHtml(service.specialization) + "<br>" +
+      '<span class="muted small">' + escapeHtml(service.facility + " · " + service.address + " · " + service.fee) + "</span>";
+
+    if (rescheduleId) {
+      const booking = DB.getState().bookings.find(function (b) { return b.id === rescheduleId; });
+      summaryEl.innerHTML = booking
+        ? "<strong>Replacing Disrupted Booking " + escapeHtml(booking.id) + ":</strong> " +
+          escapeHtml(booking.serviceName) + " (" + escapeHtml(booking.slot) + ")<br>New provider: " + details
+        : details;
+    } else {
+      document.getElementById("booking-modal-title").textContent = "Book with " + service.name;
+      summaryEl.innerHTML = details;
+    }
+  }
+
   function openBookingModal(serviceId, preselectedSlot) {
     const state = DB.getState();
-    const service = state.services.find(function (s) { return s.id === serviceId; });
-    if (!service || service.unavailable || !service.slots.length) return;
+    const clicked = state.services.find(function (s) { return s.id === serviceId; });
+    if (!clicked || clicked.unavailable || !clicked.slots.length) return;
+
+    const bookable = getBookableServices(state, null);
+    const service = clicked;
 
     uiState.lastFocusedElement = document.activeElement;
     document.getElementById("booking-reschedule-id").value = "";
-    document.getElementById("booking-service-id").value = service.id;
     document.getElementById("booking-modal-eyebrow").textContent = "Appointment Booking";
-    document.getElementById("booking-modal-title").textContent = "Book with " + service.name;
     document.getElementById("booking-submit-btn").textContent = "Confirm Appointment";
 
     document.getElementById("reschedule-recommendation").hidden = true;
-    document.getElementById("booking-service-select-wrap").hidden = true;
+    document.getElementById("booking-service-select-wrap").hidden = false;
     document.getElementById("booking-connect-wrap").hidden = false;
 
-    document.getElementById("booking-service-summary").innerHTML =
-      "<strong>" + escapeHtml(service.name) + "</strong> · " + escapeHtml(service.specialization) + "<br>" +
-      '<span class="muted small">' + escapeHtml(service.facility + " · " + service.address + " · " + service.fee) + "</span>";
+    populateDoctorSelect(bookable, service.id);
+    updateBookingModalSummary(service);
 
     populateSlotsForService(service);
     const slotSel = document.getElementById("booking-slot");
@@ -742,17 +786,12 @@
           : "For urgent or worsening symptoms, contact a 24/7 emergency facility or local emergency services immediately.") +
       "</div>";
 
-    document.getElementById("booking-service-summary").innerHTML =
-      "<strong>Replacing Disrupted Booking " + escapeHtml(booking.id) + ":</strong> " +
-      escapeHtml(booking.serviceName) + " (" + escapeHtml(booking.slot) + ") → select a new doctor and slot below.";
-
-    const repSel = document.getElementById("booking-replacement-service");
-    repSel.innerHTML = availableCandidates.map(function (c, idx) {
-      return '<option value="' + escapeHtml(c.service.id) + '">' +
-        escapeHtml((idx === 0 ? "★ Recommended: " : "") + c.service.name + " · " + c.service.specialization + " (" + c.service.location + ") — " + c.service.slots.length + " slot(s)") +
-      "</option>";
-    }).join("");
-    repSel.value = best.service.id;
+    // Doctor dropdown: all available services except the unavailable one, best match first & pre-selected
+    const repSel = populateDoctorSelect(
+      availableCandidates.map(function (c) { return c.service; }),
+      best.service.id
+    );
+    updateBookingModalSummary(best.service);
 
     populateSlotsForService(best.service);
 
@@ -1131,7 +1170,10 @@
       const selectedId = e.target.value;
       document.getElementById("booking-service-id").value = selectedId;
       const svc = DB.getState().services.find(function (s) { return s.id === selectedId; });
-      if (svc) populateSlotsForService(svc);
+      if (svc) {
+        updateBookingModalSummary(svc);
+        populateSlotsForService(svc);
+      }
     });
 
     // Booking modal handlers

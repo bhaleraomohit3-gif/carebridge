@@ -1224,6 +1224,15 @@ select option {
   color: #f2f3f7;
 }
 
+#booking-modal select option {
+  background-color: #111827;
+  color: #f9fafb;
+}
+
+#booking-modal select {
+  color-scheme: dark;
+}
+
 textarea {
   min-height: 76px;
   resize: vertical;
